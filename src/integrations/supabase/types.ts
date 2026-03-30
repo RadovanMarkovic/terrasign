@@ -145,9 +145,13 @@ export type Database = {
       }
       cases: {
         Row: {
+          additional_consent_required: boolean
+          additional_consent_signed: boolean
+          additional_consent_signed_at: string | null
           clausula_intabulandi: boolean
           contract_date: string
           contract_number: string
+          contract_text: string | null
           created_at: string
           currency: string
           id: string
@@ -159,9 +163,13 @@ export type Database = {
           updated_at: string
         }
         Insert: {
+          additional_consent_required?: boolean
+          additional_consent_signed?: boolean
+          additional_consent_signed_at?: string | null
           clausula_intabulandi?: boolean
           contract_date?: string
           contract_number: string
+          contract_text?: string | null
           created_at?: string
           currency?: string
           id?: string
@@ -173,9 +181,13 @@ export type Database = {
           updated_at?: string
         }
         Update: {
+          additional_consent_required?: boolean
+          additional_consent_signed?: boolean
+          additional_consent_signed_at?: string | null
           clausula_intabulandi?: boolean
           contract_date?: string
           contract_number?: string
+          contract_text?: string | null
           created_at?: string
           currency?: string
           id?: string
