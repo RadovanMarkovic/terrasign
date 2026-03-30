@@ -72,6 +72,7 @@ const CreateCase = () => {
         currency: form.currency,
         paymentMethod: form.paymentMethod,
         clausulaIntabulandi: form.clausulaIntabulandi,
+        contractText: form.contractText || undefined,
         property: {
           parcelNumber: form.parcelNumber,
           address: form.address,
