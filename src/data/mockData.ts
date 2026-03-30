@@ -75,6 +75,8 @@ export const MOCK_CASES: ContractCase[] = [
       { id: 'a6', timestamp: '2024-12-10T16:00:00Z', userId: 'u1', userName: 'Ana Kovač', action: 'Notarized', details: 'Contract notarized by Ana Kovač' },
     ],
     clausulaIntabulandi: true,
+    additionalConsentRequired: false,
+    additionalConsentSigned: false,
     blockchainRecord: {
       transactionId: '0x7a8b9c0d1e2f3a4b5c6d7e8f9a0b1c2d3e4f5a6b',
       hash: 'e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855',
