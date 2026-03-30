@@ -1,0 +1,156 @@
+import { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { useApp } from '@/context/AppContext';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { Switch } from '@/components/ui/switch';
+import { toast } from 'sonner';
+
+const CreateCase = () => {
+  const navigate = useNavigate();
+  const { currentUser, createCase } = useApp();
+  const [form, setForm] = useState({
+    contractNumber: '',
+    contractDate: new Date().toISOString().split('T')[0],
+    price: '',
+    currency: 'EUR',
+    paymentMethod: 'Bank Transfer',
+    parcelNumber: '',
+    address: '',
+    size: '',
+    propertyType: 'Apartment',
+    buyerName: '',
+    buyerEmail: '',
+    sellerName: '',
+    sellerEmail: '',
+    clausulaIntabulandi: true,
+  });
+
+  const update = (key: string, value: string | boolean) => setForm(prev => ({ ...prev, [key]: value }));
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!form.contractNumber || !form.price || !form.parcelNumber || !form.buyerName || !form.sellerName) {
+      toast.error('Please fill in all required fields');
+      return;
+    }
+    const newCase = createCase({
+      contractNumber: form.contractNumber,
+      contractDate: form.contractDate,
+      price: parseFloat(form.price),
+      currency: form.currency,
+      paymentMethod: form.paymentMethod,
+      status: 'draft',
+      notaryId: currentUser.id,
+      notaryName: currentUser.name,
+      property: {
+        parcelNumber: form.parcelNumber,
+        address: form.address,
+        size: form.size,
+        type: form.propertyType,
+      },
+      participants: [
+        { id: `p${Date.now()}a`, name: form.buyerName, email: form.buyerEmail, role: 'buyer', signed: false },
+        { id: `p${Date.now()}b`, name: form.sellerName, email: form.sellerEmail, role: 'seller', signed: false },
+      ],
+      clausulaIntabulandi: form.clausulaIntabulandi,
+    });
+    toast.success('Case created successfully');
+    navigate(`/cases/${newCase.id}`);
+  };
+
+  return (
+    <div className="max-w-3xl mx-auto space-y-6">
+      <h1 className="text-2xl font-display font-bold">Create New Case</h1>
+      <form onSubmit={handleSubmit} className="space-y-6">
+        <Card>
+          <CardHeader><CardTitle className="text-sm">Contract Details</CardTitle></CardHeader>
+          <CardContent className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <Field label="Contract Number *" value={form.contractNumber} onChange={v => update('contractNumber', v)} placeholder="SV-2024-004" />
+            <Field label="Date" value={form.contractDate} onChange={v => update('contractDate', v)} type="date" />
+            <Field label="Price *" value={form.price} onChange={v => update('price', v)} type="number" placeholder="250000" />
+            <div className="space-y-2">
+              <Label className="text-xs">Currency</Label>
+              <Select value={form.currency} onValueChange={v => update('currency', v)}>
+                <SelectTrigger><SelectValue /></SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="EUR">EUR</SelectItem>
+                  <SelectItem value="USD">USD</SelectItem>
+                  <SelectItem value="GBP">GBP</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+            <div className="space-y-2">
+              <Label className="text-xs">Payment Method</Label>
+              <Select value={form.paymentMethod} onValueChange={v => update('paymentMethod', v)}>
+                <SelectTrigger><SelectValue /></SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="Bank Transfer">Bank Transfer</SelectItem>
+                  <SelectItem value="Mortgage">Mortgage</SelectItem>
+                  <SelectItem value="Cash">Cash</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+            <div className="flex items-center gap-3 pt-6">
+              <Switch checked={form.clausulaIntabulandi} onCheckedChange={v => update('clausulaIntabulandi', v)} />
+              <Label className="text-xs">Clausula Intabulandi</Label>
+            </div>
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardHeader><CardTitle className="text-sm">Property</CardTitle></CardHeader>
+          <CardContent className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <Field label="Parcel Number *" value={form.parcelNumber} onChange={v => update('parcelNumber', v)} placeholder="1234/5" />
+            <Field label="Address" value={form.address} onChange={v => update('address', v)} placeholder="Street, City" />
+            <Field label="Size" value={form.size} onChange={v => update('size', v)} placeholder="85 m²" />
+            <div className="space-y-2">
+              <Label className="text-xs">Type</Label>
+              <Select value={form.propertyType} onValueChange={v => update('propertyType', v)}>
+                <SelectTrigger><SelectValue /></SelectTrigger>
+                <SelectContent>
+                  {['Apartment', 'House', 'Studio', 'Land', 'Commercial'].map(t => (
+                    <SelectItem key={t} value={t}>{t}</SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardHeader><CardTitle className="text-sm">Participants</CardTitle></CardHeader>
+          <CardContent className="space-y-4">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <Field label="Buyer Name *" value={form.buyerName} onChange={v => update('buyerName', v)} />
+              <Field label="Buyer Email" value={form.buyerEmail} onChange={v => update('buyerEmail', v)} type="email" />
+            </div>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <Field label="Seller Name *" value={form.sellerName} onChange={v => update('sellerName', v)} />
+              <Field label="Seller Email" value={form.sellerEmail} onChange={v => update('sellerEmail', v)} type="email" />
+            </div>
+          </CardContent>
+        </Card>
+
+        <div className="flex justify-end gap-3">
+          <Button type="button" variant="outline" onClick={() => navigate(-1)}>Cancel</Button>
+          <Button type="submit">Create Case</Button>
+        </div>
+      </form>
+    </div>
+  );
+};
+
+const Field = ({ label, value, onChange, type = 'text', placeholder }: {
+  label: string; value: string; onChange: (v: string) => void; type?: string; placeholder?: string;
+}) => (
+  <div className="space-y-2">
+    <Label className="text-xs">{label}</Label>
+    <Input type={type} value={value} onChange={e => onChange(e.target.value)} placeholder={placeholder} />
+  </div>
+);
+
+export default CreateCase;
