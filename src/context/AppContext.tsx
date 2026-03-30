@@ -26,6 +26,7 @@ interface CreateCaseInput {
   currency: string;
   paymentMethod: string;
   clausulaIntabulandi: boolean;
+  contractText?: string;
   property: { parcelNumber: string; address: string; size: string; type: string };
   participants: { name: string; email: string; role: 'buyer' | 'seller' }[];
 }
