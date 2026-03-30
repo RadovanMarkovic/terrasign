@@ -1,13 +1,25 @@
-import { useState } from 'react';
+import { useState, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useApp } from '@/context/AppContext';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { Textarea } from '@/components/ui/textarea';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Switch } from '@/components/ui/switch';
+import { AlertTriangle, FileText, Upload } from 'lucide-react';
 import { toast } from 'sonner';
+
+const CLAUSULA_PATTERNS = [
+  /clausula\s+intabulandi/i,
+  /klauzula\s+intabulandi/i,
+  /intabulandi/i,
+  /clause\s+of\s+registration/i,
+  /consent\s+to\s+registration/i,
+  /dozvola\s+za\s+uknjižbu/i,
+  /uknjižba/i,
+];
 
 const CreateCase = () => {
   const navigate = useNavigate();
