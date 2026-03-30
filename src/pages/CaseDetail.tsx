@@ -29,7 +29,7 @@ const STATUS_FLOW: Record<string, { next: CaseStatus; label: string }[]> = {
 const CaseDetail = () => {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
-  const { getCaseById, currentUser, updateCaseStatus, signCase, generateBlockchainRecord, casesLoading } = useApp();
+  const { getCaseById, currentUser, updateCaseStatus, signCase, signAdditionalConsent, generateBlockchainRecord, casesLoading } = useApp();
   const [actionLoading, setActionLoading] = useState(false);
 
   const c = getCaseById(id!);
