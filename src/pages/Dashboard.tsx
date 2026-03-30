@@ -3,11 +3,11 @@ import { Link } from 'react-router-dom';
 import StatusBadge from '@/components/StatusBadge';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { FileText, FolderPlus, AlertTriangle, CheckCircle2, Clock, Link2 } from 'lucide-react';
+import { FileText, FolderPlus, AlertTriangle, CheckCircle2, Clock, Link2, Loader2 } from 'lucide-react';
 import { motion } from 'framer-motion';
 
 const Dashboard = () => {
-  const { currentUser, cases } = useApp();
+  const { currentUser, cases, casesLoading } = useApp();
   const role = currentUser.role;
 
   const myCases = role === 'admin' ? cases : role === 'notary'
@@ -24,6 +24,14 @@ const Dashboard = () => {
   ];
 
   const flaggedCases = myCases.filter(c => !c.clausulaIntabulandi && c.status !== 'draft');
+
+  if (casesLoading) {
+    return (
+      <div className="flex items-center justify-center py-20">
+        <Loader2 className="h-8 w-8 animate-spin text-primary" />
+      </div>
+    );
+  }
 
   return (
     <div className="space-y-6">

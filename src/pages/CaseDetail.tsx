@@ -7,10 +7,12 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Badge } from '@/components/ui/badge';
 import {
   CheckCircle2, XCircle, PenTool, Link2, ArrowRight,
-  AlertTriangle, MapPin, User, Clock, Hash, Shield,
+  AlertTriangle, MapPin, User, Clock, Shield, Loader2,
 } from 'lucide-react';
 import { CaseStatus } from '@/types';
 import { motion } from 'framer-motion';
+import { useState } from 'react';
+import { toast } from 'sonner';
 
 const STATUS_FLOW: Record<string, { next: CaseStatus; label: string }[]> = {
   draft: [{ next: 'waiting_buyer', label: 'Send to Buyer' }],
@@ -27,9 +29,15 @@ const STATUS_FLOW: Record<string, { next: CaseStatus; label: string }[]> = {
 const CaseDetail = () => {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
-  const { getCaseById, currentUser, updateCaseStatus, signCase, generateBlockchainRecord } = useApp();
+  const { getCaseById, currentUser, updateCaseStatus, signCase, generateBlockchainRecord, casesLoading } = useApp();
+  const [actionLoading, setActionLoading] = useState(false);
 
   const c = getCaseById(id!);
+
+  if (casesLoading) {
+    return <div className="flex items-center justify-center py-20"><Loader2 className="h-8 w-8 animate-spin text-primary" /></div>;
+  }
+
   if (!c) return <div className="p-8 text-center text-muted-foreground">Case not found.</div>;
 
   const role = currentUser.role;
@@ -38,6 +46,18 @@ const CaseDetail = () => {
   const allSigned = c.participants.every(p => p.signed);
   const myParticipant = c.participants.find(p => p.email === currentUser.email);
   const canSign = myParticipant && !myParticipant.signed;
+
+  const handleAction = async (fn: () => Promise<void>, msg: string) => {
+    setActionLoading(true);
+    try {
+      await fn();
+      toast.success(msg);
+    } catch (err: any) {
+      toast.error(err.message || 'Action failed');
+    } finally {
+      setActionLoading(false);
+    }
+  };
 
   return (
     <div className="space-y-6">
@@ -56,12 +76,16 @@ const CaseDetail = () => {
         </div>
         <div className="flex gap-2">
           {canSign && (
-            <Button onClick={() => signCase(c.id, myParticipant!.id)} className="bg-success hover:bg-success/90 text-success-foreground">
+            <Button
+              disabled={actionLoading}
+              onClick={() => handleAction(() => signCase(c.id, myParticipant!.id), 'Contract signed!')}
+              className="bg-success hover:bg-success/90 text-success-foreground"
+            >
               <PenTool className="h-4 w-4 mr-2" />Sign Contract
             </Button>
           )}
           {!c.blockchainRecord && canAdvance && c.status === 'notarized' && (
-            <Button variant="outline" onClick={() => generateBlockchainRecord(c.id)}>
+            <Button variant="outline" disabled={actionLoading} onClick={() => handleAction(() => generateBlockchainRecord(c.id), 'Blockchain record created!')}>
               <Link2 className="h-4 w-4 mr-2" />Verify on Blockchain
             </Button>
           )}
@@ -69,8 +93,8 @@ const CaseDetail = () => {
             <Button
               key={ns.next}
               variant={ns.next === 'rejected' ? 'destructive' : 'default'}
-              onClick={() => updateCaseStatus(c.id, ns.next)}
-              disabled={ns.next === 'notarized' && !allSigned}
+              disabled={actionLoading || (ns.next === 'notarized' && !allSigned)}
+              onClick={() => handleAction(() => updateCaseStatus(c.id, ns.next), `Status updated to ${ns.label}`)}
             >
               <ArrowRight className="h-4 w-4 mr-2" />{ns.label}
             </Button>
