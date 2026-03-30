@@ -14,16 +14,343 @@ export type Database = {
   }
   public: {
     Tables: {
-      [_ in never]: never
+      audit_trail: {
+        Row: {
+          action: string
+          case_id: string
+          created_at: string
+          details: string | null
+          id: string
+          user_id: string | null
+          user_name: string
+        }
+        Insert: {
+          action: string
+          case_id: string
+          created_at?: string
+          details?: string | null
+          id?: string
+          user_id?: string | null
+          user_name: string
+        }
+        Update: {
+          action?: string
+          case_id?: string
+          created_at?: string
+          details?: string | null
+          id?: string
+          user_id?: string | null
+          user_name?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "audit_trail_case_id_fkey"
+            columns: ["case_id"]
+            isOneToOne: false
+            referencedRelation: "cases"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      blockchain_records: {
+        Row: {
+          block_number: number | null
+          case_id: string
+          created_at: string
+          document_hash: string
+          id: string
+          network: string
+          transaction_id: string
+          verified: boolean
+        }
+        Insert: {
+          block_number?: number | null
+          case_id: string
+          created_at?: string
+          document_hash: string
+          id?: string
+          network?: string
+          transaction_id: string
+          verified?: boolean
+        }
+        Update: {
+          block_number?: number | null
+          case_id?: string
+          created_at?: string
+          document_hash?: string
+          id?: string
+          network?: string
+          transaction_id?: string
+          verified?: boolean
+        }
+        Relationships: [
+          {
+            foreignKeyName: "blockchain_records_case_id_fkey"
+            columns: ["case_id"]
+            isOneToOne: true
+            referencedRelation: "cases"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      case_participants: {
+        Row: {
+          address: string | null
+          case_id: string
+          created_at: string
+          email: string | null
+          id: string
+          id_number: string | null
+          name: string
+          participant_role: Database["public"]["Enums"]["participant_role"]
+          signed: boolean
+          signed_at: string | null
+          user_id: string | null
+        }
+        Insert: {
+          address?: string | null
+          case_id: string
+          created_at?: string
+          email?: string | null
+          id?: string
+          id_number?: string | null
+          name: string
+          participant_role: Database["public"]["Enums"]["participant_role"]
+          signed?: boolean
+          signed_at?: string | null
+          user_id?: string | null
+        }
+        Update: {
+          address?: string | null
+          case_id?: string
+          created_at?: string
+          email?: string | null
+          id?: string
+          id_number?: string | null
+          name?: string
+          participant_role?: Database["public"]["Enums"]["participant_role"]
+          signed?: boolean
+          signed_at?: string | null
+          user_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "case_participants_case_id_fkey"
+            columns: ["case_id"]
+            isOneToOne: false
+            referencedRelation: "cases"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      cases: {
+        Row: {
+          clausula_intabulandi: boolean
+          contract_date: string
+          contract_number: string
+          created_at: string
+          currency: string
+          id: string
+          notary_id: string
+          notes: string | null
+          payment_method: string
+          price: number
+          property_id: string
+          status: Database["public"]["Enums"]["case_status"]
+          updated_at: string
+        }
+        Insert: {
+          clausula_intabulandi?: boolean
+          contract_date?: string
+          contract_number: string
+          created_at?: string
+          currency?: string
+          id?: string
+          notary_id: string
+          notes?: string | null
+          payment_method?: string
+          price: number
+          property_id: string
+          status?: Database["public"]["Enums"]["case_status"]
+          updated_at?: string
+        }
+        Update: {
+          clausula_intabulandi?: boolean
+          contract_date?: string
+          contract_number?: string
+          created_at?: string
+          currency?: string
+          id?: string
+          notary_id?: string
+          notes?: string | null
+          payment_method?: string
+          price?: number
+          property_id?: string
+          status?: Database["public"]["Enums"]["case_status"]
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "cases_property_id_fkey"
+            columns: ["property_id"]
+            isOneToOne: false
+            referencedRelation: "properties"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      profiles: {
+        Row: {
+          avatar_url: string | null
+          created_at: string
+          email: string
+          full_name: string
+          id: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          avatar_url?: string | null
+          created_at?: string
+          email: string
+          full_name: string
+          id?: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          avatar_url?: string | null
+          created_at?: string
+          email?: string
+          full_name?: string
+          id?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      properties: {
+        Row: {
+          address: string
+          created_at: string
+          description: string | null
+          id: string
+          parcel_number: string
+          property_type: Database["public"]["Enums"]["property_type"]
+          size: string | null
+          updated_at: string
+        }
+        Insert: {
+          address: string
+          created_at?: string
+          description?: string | null
+          id?: string
+          parcel_number: string
+          property_type?: Database["public"]["Enums"]["property_type"]
+          size?: string | null
+          updated_at?: string
+        }
+        Update: {
+          address?: string
+          created_at?: string
+          description?: string | null
+          id?: string
+          parcel_number?: string
+          property_type?: Database["public"]["Enums"]["property_type"]
+          size?: string | null
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      signatures: {
+        Row: {
+          case_id: string
+          hash: string
+          id: string
+          participant_id: string
+          participant_name: string
+          participant_role: string
+          signed_at: string
+        }
+        Insert: {
+          case_id: string
+          hash: string
+          id?: string
+          participant_id: string
+          participant_name: string
+          participant_role: string
+          signed_at?: string
+        }
+        Update: {
+          case_id?: string
+          hash?: string
+          id?: string
+          participant_id?: string
+          participant_name?: string
+          participant_role?: string
+          signed_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "signatures_case_id_fkey"
+            columns: ["case_id"]
+            isOneToOne: false
+            referencedRelation: "cases"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "signatures_participant_id_fkey"
+            columns: ["participant_id"]
+            isOneToOne: false
+            referencedRelation: "case_participants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      user_roles: {
+        Row: {
+          id: string
+          role: Database["public"]["Enums"]["app_role"]
+          user_id: string
+        }
+        Insert: {
+          id?: string
+          role: Database["public"]["Enums"]["app_role"]
+          user_id: string
+        }
+        Update: {
+          id?: string
+          role?: Database["public"]["Enums"]["app_role"]
+          user_id?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      has_role: {
+        Args: {
+          _role: Database["public"]["Enums"]["app_role"]
+          _user_id: string
+        }
+        Returns: boolean
+      }
     }
     Enums: {
-      [_ in never]: never
+      app_role: "buyer" | "seller" | "notary" | "registry" | "admin"
+      case_status:
+        | "draft"
+        | "waiting_buyer"
+        | "waiting_seller"
+        | "ready_for_notary"
+        | "notarized"
+        | "submitted_registry"
+        | "completed"
+        | "rejected"
+      participant_role: "buyer" | "seller"
+      property_type: "apartment" | "house" | "studio" | "land" | "commercial"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -150,6 +477,20 @@ export type CompositeTypes<
 
 export const Constants = {
   public: {
-    Enums: {},
+    Enums: {
+      app_role: ["buyer", "seller", "notary", "registry", "admin"],
+      case_status: [
+        "draft",
+        "waiting_buyer",
+        "waiting_seller",
+        "ready_for_notary",
+        "notarized",
+        "submitted_registry",
+        "completed",
+        "rejected",
+      ],
+      participant_role: ["buyer", "seller"],
+      property_type: ["apartment", "house", "studio", "land", "commercial"],
+    },
   },
 } as const
