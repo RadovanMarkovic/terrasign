@@ -51,7 +51,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
     // Check for pending role from signup
     const pendingRole = localStorage.getItem('pending_role');
     if (pendingRole) {
-      await supabase.rpc('set_initial_role', { _role: pendingRole });
+      await supabase.rpc('set_initial_role', { _role: pendingRole as any });
       localStorage.removeItem('pending_role');
       // Re-fetch roles after update
       const { data: updatedRoles } = await supabase
