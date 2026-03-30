@@ -175,6 +175,8 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       currency: data.currency,
       payment_method: data.paymentMethod,
       clausula_intabulandi: data.clausulaIntabulandi,
+      contract_text: data.contractText || null,
+      additional_consent_required: !data.clausulaIntabulandi,
       notary_id: currentUser.id,
       status: 'draft' as const,
     }).select().single();
