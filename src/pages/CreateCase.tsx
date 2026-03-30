@@ -11,7 +11,8 @@ import { toast } from 'sonner';
 
 const CreateCase = () => {
   const navigate = useNavigate();
-  const { currentUser, createCase } = useApp();
+  const { createCase } = useApp();
+  const [loading, setLoading] = useState(false);
   const [form, setForm] = useState({
     contractNumber: '',
     contractDate: new Date().toISOString().split('T')[0],
@@ -21,7 +22,7 @@ const CreateCase = () => {
     parcelNumber: '',
     address: '',
     size: '',
-    propertyType: 'Apartment',
+    propertyType: 'apartment',
     buyerName: '',
     buyerEmail: '',
     sellerName: '',
@@ -31,35 +32,39 @@ const CreateCase = () => {
 
   const update = (key: string, value: string | boolean) => setForm(prev => ({ ...prev, [key]: value }));
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!form.contractNumber || !form.price || !form.parcelNumber || !form.buyerName || !form.sellerName) {
       toast.error('Please fill in all required fields');
       return;
     }
-    const newCase = createCase({
-      contractNumber: form.contractNumber,
-      contractDate: form.contractDate,
-      price: parseFloat(form.price),
-      currency: form.currency,
-      paymentMethod: form.paymentMethod,
-      status: 'draft',
-      notaryId: currentUser.id,
-      notaryName: currentUser.name,
-      property: {
-        parcelNumber: form.parcelNumber,
-        address: form.address,
-        size: form.size,
-        type: form.propertyType,
-      },
-      participants: [
-        { id: `p${Date.now()}a`, name: form.buyerName, email: form.buyerEmail, role: 'buyer', signed: false },
-        { id: `p${Date.now()}b`, name: form.sellerName, email: form.sellerEmail, role: 'seller', signed: false },
-      ],
-      clausulaIntabulandi: form.clausulaIntabulandi,
-    });
-    toast.success('Case created successfully');
-    navigate(`/cases/${newCase.id}`);
+    setLoading(true);
+    try {
+      const newCase = await createCase({
+        contractNumber: form.contractNumber,
+        contractDate: form.contractDate,
+        price: parseFloat(form.price),
+        currency: form.currency,
+        paymentMethod: form.paymentMethod,
+        clausulaIntabulandi: form.clausulaIntabulandi,
+        property: {
+          parcelNumber: form.parcelNumber,
+          address: form.address,
+          size: form.size,
+          type: form.propertyType,
+        },
+        participants: [
+          { name: form.buyerName, email: form.buyerEmail, role: 'buyer' },
+          { name: form.sellerName, email: form.sellerEmail, role: 'seller' },
+        ],
+      });
+      toast.success('Case created successfully');
+      navigate(`/cases/${newCase.id}`);
+    } catch (err: any) {
+      toast.error(err.message || 'Failed to create case');
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
@@ -112,8 +117,14 @@ const CreateCase = () => {
               <Select value={form.propertyType} onValueChange={v => update('propertyType', v)}>
                 <SelectTrigger><SelectValue /></SelectTrigger>
                 <SelectContent>
-                  {['Apartment', 'House', 'Studio', 'Land', 'Commercial'].map(t => (
-                    <SelectItem key={t} value={t}>{t}</SelectItem>
+                  {[
+                    { value: 'apartment', label: 'Apartment' },
+                    { value: 'house', label: 'House' },
+                    { value: 'studio', label: 'Studio' },
+                    { value: 'land', label: 'Land' },
+                    { value: 'commercial', label: 'Commercial' },
+                  ].map(t => (
+                    <SelectItem key={t.value} value={t.value}>{t.label}</SelectItem>
                   ))}
                 </SelectContent>
               </Select>
@@ -137,7 +148,7 @@ const CreateCase = () => {
 
         <div className="flex justify-end gap-3">
           <Button type="button" variant="outline" onClick={() => navigate(-1)}>Cancel</Button>
-          <Button type="submit">Create Case</Button>
+          <Button type="submit" disabled={loading}>{loading ? 'Creating...' : 'Create Case'}</Button>
         </div>
       </form>
     </div>
