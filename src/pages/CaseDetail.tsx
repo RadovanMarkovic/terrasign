@@ -134,6 +134,37 @@ const CaseDetail = () => {
         </TabsList>
 
         <TabsContent value="details" className="mt-4">
+          {needsAdditionalConsent && (
+            <Card className="border-warning/30 bg-warning/5 mb-4">
+              <CardContent className="p-4">
+                <div className="flex items-start gap-3">
+                  <AlertTriangle className="h-5 w-5 text-warning mt-0.5" />
+                  <div>
+                    <p className="font-medium text-sm text-warning">Additional Consent Required</p>
+                    <p className="text-xs text-muted-foreground mt-1">
+                      Clausula Intabulandi was not detected in the contract text. The Seller must sign an additional consent form
+                      authorizing the registration of the property transfer before the case can be notarized.
+                    </p>
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+          )}
+          {c.additionalConsentRequired && c.additionalConsentSigned && (
+            <Card className="border-success/30 bg-success/5 mb-4">
+              <CardContent className="p-4">
+                <div className="flex items-start gap-3">
+                  <CheckCircle2 className="h-5 w-5 text-success mt-0.5" />
+                  <div>
+                    <p className="font-medium text-sm text-success">Additional Consent Signed</p>
+                    <p className="text-xs text-muted-foreground mt-1">
+                      The Seller signed the additional consent on {c.additionalConsentSignedAt ? new Date(c.additionalConsentSignedAt).toLocaleString() : 'N/A'}.
+                    </p>
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+          )}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <Card>
               <CardHeader><CardTitle className="text-sm">Contract Info</CardTitle></CardHeader>
