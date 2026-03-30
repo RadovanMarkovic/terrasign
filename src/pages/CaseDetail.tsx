@@ -46,6 +46,9 @@ const CaseDetail = () => {
   const allSigned = c.participants.every(p => p.signed);
   const myParticipant = c.participants.find(p => p.email === currentUser.email);
   const canSign = myParticipant && !myParticipant.signed;
+  const isSellerUser = myParticipant?.role === 'seller';
+  const needsAdditionalConsent = c.additionalConsentRequired && !c.additionalConsentSigned;
+  const canSignConsent = isSellerUser && needsAdditionalConsent;
 
   const handleAction = async (fn: () => Promise<void>, msg: string) => {
     setActionLoading(true);
