@@ -321,7 +321,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   return (
     <AppContext.Provider value={{
       currentUser, cases, casesLoading, getCaseById, createCase,
-      updateCaseStatus, signCase, addAuditEntry,
+      updateCaseStatus, signCase, signAdditionalConsent, addAuditEntry,
       generateBlockchainRecord, searchCases, refetchCases,
     }}>
       {children}
