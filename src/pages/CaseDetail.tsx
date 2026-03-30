@@ -1,0 +1,240 @@
+import { useParams, useNavigate } from 'react-router-dom';
+import { useApp } from '@/context/AppContext';
+import StatusBadge from '@/components/StatusBadge';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Button } from '@/components/ui/button';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { Badge } from '@/components/ui/badge';
+import {
+  CheckCircle2, XCircle, PenTool, Link2, ArrowRight,
+  AlertTriangle, MapPin, User, Clock, Hash, Shield,
+} from 'lucide-react';
+import { CaseStatus } from '@/types';
+import { motion } from 'framer-motion';
+
+const STATUS_FLOW: Record<string, { next: CaseStatus; label: string }[]> = {
+  draft: [{ next: 'waiting_buyer', label: 'Send to Buyer' }],
+  waiting_buyer: [{ next: 'waiting_seller', label: 'Send to Seller' }],
+  waiting_seller: [{ next: 'ready_for_notary', label: 'Ready for Notary' }],
+  ready_for_notary: [{ next: 'notarized', label: 'Notarize' }],
+  notarized: [{ next: 'submitted_registry', label: 'Submit to Registry' }],
+  submitted_registry: [
+    { next: 'completed', label: 'Complete' },
+    { next: 'rejected', label: 'Reject' },
+  ],
+};
+
+const CaseDetail = () => {
+  const { id } = useParams<{ id: string }>();
+  const navigate = useNavigate();
+  const { getCaseById, currentUser, updateCaseStatus, signCase, generateBlockchainRecord } = useApp();
+
+  const c = getCaseById(id!);
+  if (!c) return <div className="p-8 text-center text-muted-foreground">Case not found.</div>;
+
+  const role = currentUser.role;
+  const canAdvance = role === 'notary' || role === 'registry' || role === 'admin';
+  const nextSteps = STATUS_FLOW[c.status] || [];
+  const allSigned = c.participants.every(p => p.signed);
+  const myParticipant = c.participants.find(p => p.email === currentUser.email);
+  const canSign = myParticipant && !myParticipant.signed;
+
+  return (
+    <div className="space-y-6">
+      <div className="flex items-center justify-between">
+        <div>
+          <button onClick={() => navigate(-1)} className="text-xs text-muted-foreground hover:text-foreground mb-1">← Back</button>
+          <h1 className="text-2xl font-display font-bold">{c.contractNumber}</h1>
+          <div className="flex items-center gap-2 mt-1">
+            <StatusBadge status={c.status} />
+            {!c.clausulaIntabulandi && (
+              <Badge variant="outline" className="text-warning border-warning/30 text-xs">
+                <AlertTriangle className="h-3 w-3 mr-1" />Missing Clausula
+              </Badge>
+            )}
+          </div>
+        </div>
+        <div className="flex gap-2">
+          {canSign && (
+            <Button onClick={() => signCase(c.id, myParticipant!.id)} className="bg-success hover:bg-success/90 text-success-foreground">
+              <PenTool className="h-4 w-4 mr-2" />Sign Contract
+            </Button>
+          )}
+          {!c.blockchainRecord && canAdvance && c.status === 'notarized' && (
+            <Button variant="outline" onClick={() => generateBlockchainRecord(c.id)}>
+              <Link2 className="h-4 w-4 mr-2" />Verify on Blockchain
+            </Button>
+          )}
+          {canAdvance && nextSteps.map(ns => (
+            <Button
+              key={ns.next}
+              variant={ns.next === 'rejected' ? 'destructive' : 'default'}
+              onClick={() => updateCaseStatus(c.id, ns.next)}
+              disabled={ns.next === 'notarized' && !allSigned}
+            >
+              <ArrowRight className="h-4 w-4 mr-2" />{ns.label}
+            </Button>
+          ))}
+        </div>
+      </div>
+
+      <Tabs defaultValue="details">
+        <TabsList>
+          <TabsTrigger value="details">Details</TabsTrigger>
+          <TabsTrigger value="participants">Participants</TabsTrigger>
+          <TabsTrigger value="signatures">Signatures</TabsTrigger>
+          <TabsTrigger value="blockchain">Blockchain</TabsTrigger>
+          <TabsTrigger value="audit">Audit Trail</TabsTrigger>
+        </TabsList>
+
+        <TabsContent value="details" className="mt-4">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <Card>
+              <CardHeader><CardTitle className="text-sm">Contract Info</CardTitle></CardHeader>
+              <CardContent className="space-y-3 text-sm">
+                <Row label="Contract #" value={c.contractNumber} />
+                <Row label="Date" value={new Date(c.contractDate).toLocaleDateString()} />
+                <Row label="Price" value={`${c.price.toLocaleString()} ${c.currency}`} />
+                <Row label="Payment" value={c.paymentMethod} />
+                <Row label="Notary" value={c.notaryName} />
+                <Row label="Clausula Intabulandi" value={c.clausulaIntabulandi ? '✓ Present' : '✗ Missing'} />
+              </CardContent>
+            </Card>
+            <Card>
+              <CardHeader><CardTitle className="text-sm flex items-center gap-2"><MapPin className="h-4 w-4" />Property</CardTitle></CardHeader>
+              <CardContent className="space-y-3 text-sm">
+                <Row label="Parcel" value={c.property.parcelNumber} />
+                <Row label="Address" value={c.property.address} />
+                <Row label="Size" value={c.property.size} />
+                <Row label="Type" value={c.property.type} />
+              </CardContent>
+            </Card>
+          </div>
+        </TabsContent>
+
+        <TabsContent value="participants" className="mt-4">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            {c.participants.map(p => (
+              <motion.div key={p.id} initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
+                <Card>
+                  <CardContent className="p-5">
+                    <div className="flex items-start justify-between">
+                      <div className="flex items-center gap-3">
+                        <div className="h-10 w-10 rounded-full bg-primary/10 flex items-center justify-center">
+                          <User className="h-5 w-5 text-primary" />
+                        </div>
+                        <div>
+                          <p className="font-medium text-sm">{p.name}</p>
+                          <p className="text-xs text-muted-foreground capitalize">{p.role}</p>
+                          <p className="text-xs text-muted-foreground">{p.email}</p>
+                        </div>
+                      </div>
+                      {p.signed ? (
+                        <Badge className="bg-success/15 text-success border-0"><CheckCircle2 className="h-3 w-3 mr-1" />Signed</Badge>
+                      ) : (
+                        <Badge variant="outline" className="text-muted-foreground"><XCircle className="h-3 w-3 mr-1" />Pending</Badge>
+                      )}
+                    </div>
+                    {p.signedAt && (
+                      <p className="text-xs text-muted-foreground mt-3 flex items-center gap-1">
+                        <Clock className="h-3 w-3" />{new Date(p.signedAt).toLocaleString()}
+                      </p>
+                    )}
+                  </CardContent>
+                </Card>
+              </motion.div>
+            ))}
+          </div>
+        </TabsContent>
+
+        <TabsContent value="signatures" className="mt-4">
+          <Card>
+            <CardContent className="p-5">
+              {c.signatures.length === 0 ? (
+                <p className="text-sm text-muted-foreground text-center py-6">No signatures yet.</p>
+              ) : (
+                <div className="space-y-3">
+                  {c.signatures.map((s, i) => (
+                    <div key={i} className="flex items-center justify-between p-3 bg-muted/50 rounded-lg">
+                      <div className="flex items-center gap-3">
+                        <PenTool className="h-4 w-4 text-success" />
+                        <div>
+                          <p className="text-sm font-medium">{s.participantName}</p>
+                          <p className="text-xs text-muted-foreground capitalize">{s.role}</p>
+                        </div>
+                      </div>
+                      <div className="text-right">
+                        <p className="text-xs font-mono text-muted-foreground">{s.hash.substring(0, 16)}...</p>
+                        <p className="text-xs text-muted-foreground">{new Date(s.timestamp).toLocaleString()}</p>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </CardContent>
+          </Card>
+        </TabsContent>
+
+        <TabsContent value="blockchain" className="mt-4">
+          <Card>
+            <CardContent className="p-5">
+              {c.blockchainRecord ? (
+                <div className="space-y-4">
+                  <div className="flex items-center gap-2 text-success">
+                    <Shield className="h-5 w-5" />
+                    <span className="font-medium">Verified on Blockchain</span>
+                  </div>
+                  <div className="space-y-3 text-sm">
+                    <Row label="Transaction ID" value={c.blockchainRecord.transactionId} mono />
+                    <Row label="Document Hash" value={c.blockchainRecord.hash} mono />
+                    <Row label="Block #" value={c.blockchainRecord.blockNumber.toString()} />
+                    <Row label="Network" value={c.blockchainRecord.network} />
+                    <Row label="Timestamp" value={new Date(c.blockchainRecord.timestamp).toLocaleString()} />
+                  </div>
+                </div>
+              ) : (
+                <div className="text-center py-8">
+                  <Link2 className="h-8 w-8 text-muted-foreground mx-auto mb-2" />
+                  <p className="text-sm text-muted-foreground">Not yet verified on blockchain.</p>
+                </div>
+              )}
+            </CardContent>
+          </Card>
+        </TabsContent>
+
+        <TabsContent value="audit" className="mt-4">
+          <Card>
+            <CardContent className="p-5">
+              <div className="space-y-0">
+                {c.auditTrail.map((a, i) => (
+                  <div key={a.id} className="flex gap-4 pb-4 last:pb-0">
+                    <div className="flex flex-col items-center">
+                      <div className="h-2 w-2 rounded-full bg-primary mt-2" />
+                      {i < c.auditTrail.length - 1 && <div className="flex-1 w-px bg-border" />}
+                    </div>
+                    <div className="pb-4">
+                      <p className="text-sm font-medium">{a.action}</p>
+                      <p className="text-xs text-muted-foreground">{a.details}</p>
+                      <p className="text-xs text-muted-foreground mt-1">
+                        {a.userName} · {new Date(a.timestamp).toLocaleString()}
+                      </p>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </CardContent>
+          </Card>
+        </TabsContent>
+      </Tabs>
+    </div>
+  );
+};
+
+const Row = ({ label, value, mono }: { label: string; value: string; mono?: boolean }) => (
+  <div className="flex justify-between">
+    <span className="text-muted-foreground">{label}</span>
+    <span className={mono ? 'font-mono text-xs break-all text-right max-w-[60%]' : 'font-medium'}>{value}</span>
+  </div>
+);
+
+export default CaseDetail;
