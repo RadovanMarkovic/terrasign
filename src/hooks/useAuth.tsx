@@ -48,6 +48,26 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
 
     const role = (roles && roles.length > 0 ? roles[0].role : 'buyer') as UserRole;
 
+    // Check for pending role from signup
+    const pendingRole = localStorage.getItem('pending_role');
+    if (pendingRole) {
+      await supabase.rpc('set_initial_role', { _role: pendingRole });
+      localStorage.removeItem('pending_role');
+      // Re-fetch roles after update
+      const { data: updatedRoles } = await supabase
+        .from('user_roles')
+        .select('role')
+        .eq('user_id', supaUser.id);
+      const updatedRole = (updatedRoles && updatedRoles.length > 0 ? updatedRoles[0].role : 'buyer') as UserRole;
+      setUser({
+        id: supaUser.id,
+        email: profile?.email || supaUser.email || '',
+        fullName: profile?.full_name || supaUser.email || '',
+        role: updatedRole,
+      });
+      return;
+    }
+
     setUser({
       id: supaUser.id,
       email: profile?.email || supaUser.email || '',
