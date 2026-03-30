@@ -155,7 +155,6 @@ export type Database = {
           notes: string | null
           payment_method: string
           price: number
-          property_id: string
           status: Database["public"]["Enums"]["case_status"]
           updated_at: string
         }
@@ -170,7 +169,6 @@ export type Database = {
           notes?: string | null
           payment_method?: string
           price: number
-          property_id: string
           status?: Database["public"]["Enums"]["case_status"]
           updated_at?: string
         }
@@ -185,19 +183,10 @@ export type Database = {
           notes?: string | null
           payment_method?: string
           price?: number
-          property_id?: string
           status?: Database["public"]["Enums"]["case_status"]
           updated_at?: string
         }
-        Relationships: [
-          {
-            foreignKeyName: "cases_property_id_fkey"
-            columns: ["property_id"]
-            isOneToOne: false
-            referencedRelation: "properties"
-            referencedColumns: ["id"]
-          },
-        ]
+        Relationships: []
       }
       profiles: {
         Row: {
@@ -232,6 +221,7 @@ export type Database = {
       properties: {
         Row: {
           address: string
+          case_id: string | null
           created_at: string
           description: string | null
           id: string
@@ -242,6 +232,7 @@ export type Database = {
         }
         Insert: {
           address: string
+          case_id?: string | null
           created_at?: string
           description?: string | null
           id?: string
@@ -252,6 +243,7 @@ export type Database = {
         }
         Update: {
           address?: string
+          case_id?: string | null
           created_at?: string
           description?: string | null
           id?: string
@@ -260,7 +252,15 @@ export type Database = {
           size?: string | null
           updated_at?: string
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "properties_case_id_fkey"
+            columns: ["case_id"]
+            isOneToOne: false
+            referencedRelation: "cases"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       signatures: {
         Row: {
@@ -271,6 +271,7 @@ export type Database = {
           participant_name: string
           participant_role: string
           signed_at: string
+          user_id: string | null
         }
         Insert: {
           case_id: string
@@ -280,6 +281,7 @@ export type Database = {
           participant_name: string
           participant_role: string
           signed_at?: string
+          user_id?: string | null
         }
         Update: {
           case_id?: string
@@ -289,6 +291,7 @@ export type Database = {
           participant_name?: string
           participant_role?: string
           signed_at?: string
+          user_id?: string | null
         }
         Relationships: [
           {
