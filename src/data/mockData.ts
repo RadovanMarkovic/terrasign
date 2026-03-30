@@ -113,5 +113,7 @@ export const MOCK_CASES: ContractCase[] = [
       { id: 'a7', timestamp: '2024-12-15T09:00:00Z', userId: 'u1', userName: 'Ana Kovač', action: 'Case Created', details: 'Contract SV-2024-003 created' },
     ],
     clausulaIntabulandi: false,
+    additionalConsentRequired: true,
+    additionalConsentSigned: false,
   },
 ];
