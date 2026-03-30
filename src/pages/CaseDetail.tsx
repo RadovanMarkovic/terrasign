@@ -29,7 +29,7 @@ const STATUS_FLOW: Record<string, { next: CaseStatus; label: string }[]> = {
 const CaseDetail = () => {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
-  const { getCaseById, currentUser, updateCaseStatus, signCase, generateBlockchainRecord, casesLoading } = useApp();
+  const { getCaseById, currentUser, updateCaseStatus, signCase, signAdditionalConsent, generateBlockchainRecord, casesLoading } = useApp();
   const [actionLoading, setActionLoading] = useState(false);
 
   const c = getCaseById(id!);
@@ -46,6 +46,9 @@ const CaseDetail = () => {
   const allSigned = c.participants.every(p => p.signed);
   const myParticipant = c.participants.find(p => p.email === currentUser.email);
   const canSign = myParticipant && !myParticipant.signed;
+  const isSellerUser = myParticipant?.role === 'seller';
+  const needsAdditionalConsent = c.additionalConsentRequired && !c.additionalConsentSigned;
+  const canSignConsent = isSellerUser && needsAdditionalConsent;
 
   const handleAction = async (fn: () => Promise<void>, msg: string) => {
     setActionLoading(true);
@@ -72,6 +75,16 @@ const CaseDetail = () => {
                 <AlertTriangle className="h-3 w-3 mr-1" />Missing Clausula
               </Badge>
             )}
+            {needsAdditionalConsent && (
+              <Badge variant="outline" className="text-destructive border-destructive/30 text-xs">
+                <AlertTriangle className="h-3 w-3 mr-1" />Requires Additional Consent
+              </Badge>
+            )}
+            {c.additionalConsentRequired && c.additionalConsentSigned && (
+              <Badge variant="outline" className="text-success border-success/30 text-xs">
+                <CheckCircle2 className="h-3 w-3 mr-1" />Consent Signed
+              </Badge>
+            )}
           </div>
         </div>
         <div className="flex gap-2">
@@ -84,6 +97,15 @@ const CaseDetail = () => {
               <PenTool className="h-4 w-4 mr-2" />Sign Contract
             </Button>
           )}
+          {canSignConsent && (
+            <Button
+              disabled={actionLoading}
+              onClick={() => handleAction(() => signAdditionalConsent(c.id), 'Additional consent signed!')}
+              className="bg-warning hover:bg-warning/90 text-warning-foreground"
+            >
+              <PenTool className="h-4 w-4 mr-2" />Sign Additional Consent
+            </Button>
+          )}
           {!c.blockchainRecord && canAdvance && c.status === 'notarized' && (
             <Button variant="outline" disabled={actionLoading} onClick={() => handleAction(() => generateBlockchainRecord(c.id), 'Blockchain record created!')}>
               <Link2 className="h-4 w-4 mr-2" />Verify on Blockchain
@@ -93,7 +115,7 @@ const CaseDetail = () => {
             <Button
               key={ns.next}
               variant={ns.next === 'rejected' ? 'destructive' : 'default'}
-              disabled={actionLoading || (ns.next === 'notarized' && !allSigned)}
+              disabled={actionLoading || (ns.next === 'notarized' && !allSigned) || (ns.next === 'notarized' && needsAdditionalConsent)}
               onClick={() => handleAction(() => updateCaseStatus(c.id, ns.next), `Status updated to ${ns.label}`)}
             >
               <ArrowRight className="h-4 w-4 mr-2" />{ns.label}
@@ -112,6 +134,37 @@ const CaseDetail = () => {
         </TabsList>
 
         <TabsContent value="details" className="mt-4">
+          {needsAdditionalConsent && (
+            <Card className="border-warning/30 bg-warning/5 mb-4">
+              <CardContent className="p-4">
+                <div className="flex items-start gap-3">
+                  <AlertTriangle className="h-5 w-5 text-warning mt-0.5" />
+                  <div>
+                    <p className="font-medium text-sm text-warning">Additional Consent Required</p>
+                    <p className="text-xs text-muted-foreground mt-1">
+                      Clausula Intabulandi was not detected in the contract text. The Seller must sign an additional consent form
+                      authorizing the registration of the property transfer before the case can be notarized.
+                    </p>
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+          )}
+          {c.additionalConsentRequired && c.additionalConsentSigned && (
+            <Card className="border-success/30 bg-success/5 mb-4">
+              <CardContent className="p-4">
+                <div className="flex items-start gap-3">
+                  <CheckCircle2 className="h-5 w-5 text-success mt-0.5" />
+                  <div>
+                    <p className="font-medium text-sm text-success">Additional Consent Signed</p>
+                    <p className="text-xs text-muted-foreground mt-1">
+                      The Seller signed the additional consent on {c.additionalConsentSignedAt ? new Date(c.additionalConsentSignedAt).toLocaleString() : 'N/A'}.
+                    </p>
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+          )}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <Card>
               <CardHeader><CardTitle className="text-sm">Contract Info</CardTitle></CardHeader>

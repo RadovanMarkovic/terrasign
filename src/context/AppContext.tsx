@@ -13,6 +13,7 @@ interface AppContextType {
   createCase: (data: CreateCaseInput) => Promise<ContractCase>;
   updateCaseStatus: (caseId: string, status: CaseStatus) => Promise<void>;
   signCase: (caseId: string, participantId: string) => Promise<void>;
+  signAdditionalConsent: (caseId: string) => Promise<void>;
   addAuditEntry: (caseId: string, action: string, details: string) => Promise<void>;
   generateBlockchainRecord: (caseId: string) => Promise<void>;
   searchCases: (query: string) => ContractCase[];
@@ -26,6 +27,7 @@ interface CreateCaseInput {
   currency: string;
   paymentMethod: string;
   clausulaIntabulandi: boolean;
+  contractText?: string;
   property: { parcelNumber: string; address: string; size: string; type: string };
   participants: { name: string; email: string; role: 'buyer' | 'seller' }[];
 }
@@ -61,6 +63,10 @@ function transformCase(
     currency: caseRow.currency,
     paymentMethod: caseRow.payment_method,
     clausulaIntabulandi: caseRow.clausula_intabulandi,
+    additionalConsentRequired: caseRow.additional_consent_required,
+    additionalConsentSigned: caseRow.additional_consent_signed,
+    additionalConsentSignedAt: caseRow.additional_consent_signed_at,
+    contractText: caseRow.contract_text,
     notes: caseRow.notes,
     property: property ? {
       parcelNumber: property.parcel_number,
@@ -173,6 +179,8 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       currency: data.currency,
       payment_method: data.paymentMethod,
       clausula_intabulandi: data.clausulaIntabulandi,
+      contract_text: data.contractText || null,
+      additional_consent_required: !data.clausulaIntabulandi,
       notary_id: currentUser.id,
       status: 'draft' as const,
     }).select().single();
@@ -257,6 +265,23 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     await queryClient.invalidateQueries({ queryKey: ['cases'] });
   }, [cases, currentUser, queryClient]);
 
+  const signAdditionalConsent = useCallback(async (caseId: string) => {
+    await supabase.from('cases').update({
+      additional_consent_signed: true,
+      additional_consent_signed_at: new Date().toISOString(),
+    } as any).eq('id', caseId);
+
+    await supabase.from('audit_trail').insert({
+      case_id: caseId,
+      user_id: currentUser.id,
+      user_name: currentUser.name,
+      action: 'Additional Consent Signed',
+      details: 'Seller signed additional consent for registration (clausula intabulandi missing)',
+    });
+
+    await queryClient.invalidateQueries({ queryKey: ['cases'] });
+  }, [currentUser, queryClient]);
+
   const addAuditEntry = useCallback(async (caseId: string, action: string, details: string) => {
     await supabase.from('audit_trail').insert({
       case_id: caseId,
@@ -300,7 +325,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   return (
     <AppContext.Provider value={{
       currentUser, cases, casesLoading, getCaseById, createCase,
-      updateCaseStatus, signCase, addAuditEntry,
+      updateCaseStatus, signCase, signAdditionalConsent, addAuditEntry,
       generateBlockchainRecord, searchCases, refetchCases,
     }}>
       {children}

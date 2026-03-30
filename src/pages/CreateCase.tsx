@@ -1,13 +1,25 @@
-import { useState } from 'react';
+import { useState, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useApp } from '@/context/AppContext';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { Textarea } from '@/components/ui/textarea';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Switch } from '@/components/ui/switch';
+import { AlertTriangle, FileText, Upload } from 'lucide-react';
 import { toast } from 'sonner';
+
+const CLAUSULA_PATTERNS = [
+  /clausula\s+intabulandi/i,
+  /klauzula\s+intabulandi/i,
+  /intabulandi/i,
+  /clause\s+of\s+registration/i,
+  /consent\s+to\s+registration/i,
+  /dozvola\s+za\s+uknjižbu/i,
+  /uknjižba/i,
+];
 
 const CreateCase = () => {
   const navigate = useNavigate();
@@ -28,7 +40,20 @@ const CreateCase = () => {
     sellerName: '',
     sellerEmail: '',
     clausulaIntabulandi: true,
+    contractText: '',
   });
+
+  const [clausulaDetected, setClausulaDetected] = useState<boolean | null>(null);
+
+  const detectClausula = useCallback((text: string) => {
+    if (!text.trim()) {
+      setClausulaDetected(null);
+      return;
+    }
+    const found = CLAUSULA_PATTERNS.some(pattern => pattern.test(text));
+    setClausulaDetected(found);
+    update('clausulaIntabulandi', found);
+  }, []);
 
   const update = (key: string, value: string | boolean) => setForm(prev => ({ ...prev, [key]: value }));
 
@@ -47,6 +72,7 @@ const CreateCase = () => {
         currency: form.currency,
         paymentMethod: form.paymentMethod,
         clausulaIntabulandi: form.clausulaIntabulandi,
+        contractText: form.contractText || undefined,
         property: {
           parcelNumber: form.parcelNumber,
           address: form.address,
@@ -103,6 +129,71 @@ const CreateCase = () => {
               <Switch checked={form.clausulaIntabulandi} onCheckedChange={v => update('clausulaIntabulandi', v)} />
               <Label className="text-xs">Clausula Intabulandi</Label>
             </div>
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardHeader>
+            <CardTitle className="text-sm flex items-center gap-2">
+              <FileText className="h-4 w-4" />Contract Text Analysis
+            </CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-4">
+            <div className="space-y-2">
+              <Label className="text-xs">Paste contract text to auto-detect Clausula Intabulandi</Label>
+              <Textarea
+                value={form.contractText}
+                onChange={e => {
+                  update('contractText', e.target.value);
+                  detectClausula(e.target.value);
+                }}
+                placeholder="Paste the full contract text here..."
+                className="min-h-[120px] font-mono text-xs"
+              />
+              <div className="flex items-center gap-2">
+                <label htmlFor="contract-file-upload">
+                  <Button type="button" variant="outline" size="sm" asChild>
+                    <span><Upload className="h-3 w-3 mr-1" />Upload .txt file</span>
+                  </Button>
+                </label>
+                <input
+                  id="contract-file-upload"
+                  type="file"
+                  accept=".txt,.doc,.docx,.pdf"
+                  className="hidden"
+                  onChange={async (e) => {
+                    const file = e.target.files?.[0];
+                    if (!file) return;
+                    if (file.type === 'text/plain' || file.name.endsWith('.txt')) {
+                      const text = await file.text();
+                      update('contractText', text);
+                      detectClausula(text);
+                    } else {
+                      toast.error('Only .txt files can be analyzed directly. For other formats, please paste the text.');
+                    }
+                  }}
+                />
+              </div>
+            </div>
+            {clausulaDetected !== null && (
+              <div className={`p-3 rounded-lg border ${clausulaDetected ? 'bg-success/10 border-success/30' : 'bg-warning/10 border-warning/30'}`}>
+                {clausulaDetected ? (
+                  <p className="text-sm text-success flex items-center gap-2">
+                    ✓ Clausula Intabulandi detected in contract text
+                  </p>
+                ) : (
+                  <div className="space-y-1">
+                    <p className="text-sm text-warning flex items-center gap-2">
+                      <AlertTriangle className="h-4 w-4" />
+                      Clausula Intabulandi NOT found in contract text
+                    </p>
+                    <p className="text-xs text-muted-foreground">
+                      This case will be flagged as "Requires Additional Consent". The Seller will need to sign an additional consent form.
+                    </p>
+                  </div>
+                )}
+              </div>
+            )}
           </CardContent>
         </Card>
 
