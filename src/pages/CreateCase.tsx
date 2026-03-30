@@ -40,7 +40,20 @@ const CreateCase = () => {
     sellerName: '',
     sellerEmail: '',
     clausulaIntabulandi: true,
+    contractText: '',
   });
+
+  const [clausulaDetected, setClausulaDetected] = useState<boolean | null>(null);
+
+  const detectClausula = useCallback((text: string) => {
+    if (!text.trim()) {
+      setClausulaDetected(null);
+      return;
+    }
+    const found = CLAUSULA_PATTERNS.some(pattern => pattern.test(text));
+    setClausulaDetected(found);
+    update('clausulaIntabulandi', found);
+  }, []);
 
   const update = (key: string, value: string | boolean) => setForm(prev => ({ ...prev, [key]: value }));
 
