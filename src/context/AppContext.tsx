@@ -63,6 +63,10 @@ function transformCase(
     currency: caseRow.currency,
     paymentMethod: caseRow.payment_method,
     clausulaIntabulandi: caseRow.clausula_intabulandi,
+    additionalConsentRequired: caseRow.additional_consent_required,
+    additionalConsentSigned: caseRow.additional_consent_signed,
+    additionalConsentSignedAt: caseRow.additional_consent_signed_at,
+    contractText: caseRow.contract_text,
     notes: caseRow.notes,
     property: property ? {
       parcelNumber: property.parcel_number,

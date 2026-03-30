@@ -103,5 +103,9 @@ export interface ContractCase {
   auditTrail: AuditEntry[];
   blockchainRecord?: BlockchainRecord;
   clausulaIntabulandi: boolean;
+  additionalConsentRequired: boolean;
+  additionalConsentSigned: boolean;
+  additionalConsentSignedAt?: string;
+  contractText?: string;
   notes?: string;
 }
