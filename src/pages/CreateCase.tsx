@@ -133,6 +133,71 @@ const CreateCase = () => {
         </Card>
 
         <Card>
+          <CardHeader>
+            <CardTitle className="text-sm flex items-center gap-2">
+              <FileText className="h-4 w-4" />Contract Text Analysis
+            </CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-4">
+            <div className="space-y-2">
+              <Label className="text-xs">Paste contract text to auto-detect Clausula Intabulandi</Label>
+              <Textarea
+                value={form.contractText}
+                onChange={e => {
+                  update('contractText', e.target.value);
+                  detectClausula(e.target.value);
+                }}
+                placeholder="Paste the full contract text here..."
+                className="min-h-[120px] font-mono text-xs"
+              />
+              <div className="flex items-center gap-2">
+                <label htmlFor="contract-file-upload">
+                  <Button type="button" variant="outline" size="sm" asChild>
+                    <span><Upload className="h-3 w-3 mr-1" />Upload .txt file</span>
+                  </Button>
+                </label>
+                <input
+                  id="contract-file-upload"
+                  type="file"
+                  accept=".txt,.doc,.docx,.pdf"
+                  className="hidden"
+                  onChange={async (e) => {
+                    const file = e.target.files?.[0];
+                    if (!file) return;
+                    if (file.type === 'text/plain' || file.name.endsWith('.txt')) {
+                      const text = await file.text();
+                      update('contractText', text);
+                      detectClausula(text);
+                    } else {
+                      toast.error('Only .txt files can be analyzed directly. For other formats, please paste the text.');
+                    }
+                  }}
+                />
+              </div>
+            </div>
+            {clausulaDetected !== null && (
+              <div className={`p-3 rounded-lg border ${clausulaDetected ? 'bg-success/10 border-success/30' : 'bg-warning/10 border-warning/30'}`}>
+                {clausulaDetected ? (
+                  <p className="text-sm text-success flex items-center gap-2">
+                    ✓ Clausula Intabulandi detected in contract text
+                  </p>
+                ) : (
+                  <div className="space-y-1">
+                    <p className="text-sm text-warning flex items-center gap-2">
+                      <AlertTriangle className="h-4 w-4" />
+                      Clausula Intabulandi NOT found in contract text
+                    </p>
+                    <p className="text-xs text-muted-foreground">
+                      This case will be flagged as "Requires Additional Consent". The Seller will need to sign an additional consent form.
+                    </p>
+                  </div>
+                )}
+              </div>
+            )}
+          </CardContent>
+        </Card>
+
+        <Card>
           <CardHeader><CardTitle className="text-sm">Property</CardTitle></CardHeader>
           <CardContent className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <Field label="Parcel Number *" value={form.parcelNumber} onChange={v => update('parcelNumber', v)} placeholder="1234/5" />
