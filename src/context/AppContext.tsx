@@ -261,6 +261,23 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     await queryClient.invalidateQueries({ queryKey: ['cases'] });
   }, [cases, currentUser, queryClient]);
 
+  const signAdditionalConsent = useCallback(async (caseId: string) => {
+    await supabase.from('cases').update({
+      additional_consent_signed: true,
+      additional_consent_signed_at: new Date().toISOString(),
+    } as any).eq('id', caseId);
+
+    await supabase.from('audit_trail').insert({
+      case_id: caseId,
+      user_id: currentUser.id,
+      user_name: currentUser.name,
+      action: 'Additional Consent Signed',
+      details: 'Seller signed additional consent for registration (clausula intabulandi missing)',
+    });
+
+    await queryClient.invalidateQueries({ queryKey: ['cases'] });
+  }, [currentUser, queryClient]);
+
   const addAuditEntry = useCallback(async (caseId: string, action: string, details: string) => {
     await supabase.from('audit_trail').insert({
       case_id: caseId,
