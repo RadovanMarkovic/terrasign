@@ -75,6 +75,16 @@ const CaseDetail = () => {
                 <AlertTriangle className="h-3 w-3 mr-1" />Missing Clausula
               </Badge>
             )}
+            {needsAdditionalConsent && (
+              <Badge variant="outline" className="text-destructive border-destructive/30 text-xs">
+                <AlertTriangle className="h-3 w-3 mr-1" />Requires Additional Consent
+              </Badge>
+            )}
+            {c.additionalConsentRequired && c.additionalConsentSigned && (
+              <Badge variant="outline" className="text-success border-success/30 text-xs">
+                <CheckCircle2 className="h-3 w-3 mr-1" />Consent Signed
+              </Badge>
+            )}
           </div>
         </div>
         <div className="flex gap-2">
