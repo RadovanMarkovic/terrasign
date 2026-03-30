@@ -97,6 +97,15 @@ const CaseDetail = () => {
               <PenTool className="h-4 w-4 mr-2" />Sign Contract
             </Button>
           )}
+          {canSignConsent && (
+            <Button
+              disabled={actionLoading}
+              onClick={() => handleAction(() => signAdditionalConsent(c.id), 'Additional consent signed!')}
+              className="bg-warning hover:bg-warning/90 text-warning-foreground"
+            >
+              <PenTool className="h-4 w-4 mr-2" />Sign Additional Consent
+            </Button>
+          )}
           {!c.blockchainRecord && canAdvance && c.status === 'notarized' && (
             <Button variant="outline" disabled={actionLoading} onClick={() => handleAction(() => generateBlockchainRecord(c.id), 'Blockchain record created!')}>
               <Link2 className="h-4 w-4 mr-2" />Verify on Blockchain
