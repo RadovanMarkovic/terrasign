@@ -1,15 +1,17 @@
 import { Link, useLocation } from 'react-router-dom';
 import { useApp } from '@/context/AppContext';
-import RoleSwitcher from '@/components/RoleSwitcher';
+import { useAuth } from '@/hooks/useAuth';
 import {
   LayoutDashboard, FolderPlus, Search, Link2, Users,
-  FileText, ChevronLeft, ChevronRight,
+  FileText, ChevronLeft, ChevronRight, LogOut,
 } from 'lucide-react';
 import { useState } from 'react';
 import { cn } from '@/lib/utils';
+import { Button } from '@/components/ui/button';
 
 const AppSidebar = () => {
   const { currentUser } = useApp();
+  const { signOut } = useAuth();
   const location = useLocation();
   const [collapsed, setCollapsed] = useState(false);
   const role = currentUser.role;
@@ -62,13 +64,29 @@ const AppSidebar = () => {
       </nav>
 
       <div className="border-t border-sidebar-border p-3 space-y-3">
-        {!collapsed && <RoleSwitcher />}
-        <button
-          onClick={() => setCollapsed(!collapsed)}
-          className="flex items-center justify-center w-full py-1.5 rounded text-sidebar-foreground/50 hover:text-sidebar-foreground transition-colors"
-        >
-          {collapsed ? <ChevronRight className="h-4 w-4" /> : <ChevronLeft className="h-4 w-4" />}
-        </button>
+        {!collapsed && (
+          <div className="px-1">
+            <p className="text-xs font-medium text-sidebar-foreground truncate">{currentUser.name}</p>
+            <p className="text-[10px] text-sidebar-foreground/60 capitalize">{role}</p>
+          </div>
+        )}
+        <div className="flex items-center gap-1">
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={signOut}
+            className="text-sidebar-foreground/50 hover:text-sidebar-foreground hover:bg-sidebar-accent flex-1"
+          >
+            <LogOut className="h-4 w-4" />
+            {!collapsed && <span className="ml-2 text-xs">Sign Out</span>}
+          </Button>
+          <button
+            onClick={() => setCollapsed(!collapsed)}
+            className="p-1.5 rounded text-sidebar-foreground/50 hover:text-sidebar-foreground transition-colors"
+          >
+            {collapsed ? <ChevronRight className="h-4 w-4" /> : <ChevronLeft className="h-4 w-4" />}
+          </button>
+        </div>
       </div>
     </aside>
   );
