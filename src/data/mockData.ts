@@ -39,6 +39,8 @@ export const MOCK_CASES: ContractCase[] = [
       { id: 'a2', timestamp: '2024-11-20T09:00:00Z', userId: 'u3', userName: 'Petra Horvat', action: 'Document Signed', details: 'Seller signed the contract' },
     ],
     clausulaIntabulandi: true,
+    additionalConsentRequired: false,
+    additionalConsentSigned: false,
   },
   {
     id: 'c2',
