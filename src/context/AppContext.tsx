@@ -1,12 +1,11 @@
 import React, { createContext, useContext, useState, useCallback } from 'react';
 import { ContractCase, User, CaseStatus, AuditEntry, Signature } from '@/types';
-import { MOCK_CASES, MOCK_USERS } from '@/data/mockData';
+import { MOCK_CASES } from '@/data/mockData';
+import { useAuth } from '@/hooks/useAuth';
 import SHA256 from 'crypto-js/sha256';
 
 interface AppContextType {
   currentUser: User;
-  setCurrentUser: (user: User) => void;
-  users: User[];
   cases: ContractCase[];
   getCaseById: (id: string) => ContractCase | undefined;
   createCase: (c: Omit<ContractCase, 'id' | 'createdAt' | 'updatedAt' | 'signatures' | 'auditTrail' | 'blockchainRecord'>) => ContractCase;
@@ -26,8 +25,13 @@ export const useApp = () => {
 };
 
 export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  const [currentUser, setCurrentUser] = useState<User>(MOCK_USERS[0]);
+  const { user } = useAuth();
   const [cases, setCases] = useState<ContractCase[]>(MOCK_CASES);
+
+  // Build currentUser from auth user
+  const currentUser: User = user
+    ? { id: user.id, name: user.fullName, email: user.email, role: user.role }
+    : { id: 'anon', name: 'Anonymous', email: '', role: 'buyer' };
 
   const getCaseById = useCallback((id: string) => cases.find(c => c.id === id), [cases]);
 
@@ -57,12 +61,8 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       if (c.id !== caseId) return c;
       const now = new Date().toISOString();
       const entry: AuditEntry = {
-        id: `a${Date.now()}`,
-        timestamp: now,
-        userId: currentUser.id,
-        userName: currentUser.name,
-        action: 'Status Changed',
-        details: `Status changed to ${status}`,
+        id: `a${Date.now()}`, timestamp: now, userId: currentUser.id,
+        userName: currentUser.name, action: 'Status Changed', details: `Status changed to ${status}`,
       };
       return { ...c, status, updatedAt: now, auditTrail: [...c.auditTrail, entry] };
     }));
@@ -74,33 +74,17 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       const now = new Date().toISOString();
       const participant = c.participants.find(p => p.id === participantId);
       if (!participant || participant.signed) return c;
-
       const hash = SHA256(`${caseId}-${participantId}-${now}`).toString();
-      const sig: Signature = {
-        participantId,
-        participantName: participant.name,
-        role: participant.role,
-        timestamp: now,
-        hash,
-      };
+      const sig: Signature = { participantId, participantName: participant.name, role: participant.role, timestamp: now, hash };
       const entry: AuditEntry = {
-        id: `a${Date.now()}`,
-        timestamp: now,
-        userId: currentUser.id,
-        userName: currentUser.name,
-        action: 'Document Signed',
+        id: `a${Date.now()}`, timestamp: now, userId: currentUser.id,
+        userName: currentUser.name, action: 'Document Signed',
         details: `${participant.name} (${participant.role}) signed the contract`,
       };
       const updatedParticipants = c.participants.map(p =>
         p.id === participantId ? { ...p, signed: true, signedAt: now } : p
       );
-      return {
-        ...c,
-        updatedAt: now,
-        participants: updatedParticipants,
-        signatures: [...c.signatures, sig],
-        auditTrail: [...c.auditTrail, entry],
-      };
+      return { ...c, updatedAt: now, participants: updatedParticipants, signatures: [...c.signatures, sig], auditTrail: [...c.auditTrail, entry] };
     }));
   }, [currentUser]);
 
@@ -108,12 +92,8 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     setCases(prev => prev.map(c => {
       if (c.id !== caseId) return c;
       const entry: AuditEntry = {
-        id: `a${Date.now()}`,
-        timestamp: new Date().toISOString(),
-        userId: currentUser.id,
-        userName: currentUser.name,
-        action,
-        details,
+        id: `a${Date.now()}`, timestamp: new Date().toISOString(),
+        userId: currentUser.id, userName: currentUser.name, action, details,
       };
       return { ...c, auditTrail: [...c.auditTrail, entry] };
     }));
@@ -126,20 +106,10 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       const docContent = JSON.stringify({ id: c.id, contractNumber: c.contractNumber, price: c.price, property: c.property, participants: c.participants });
       const hash = SHA256(docContent).toString();
       const txId = '0x' + SHA256(`tx-${caseId}-${now}`).toString().substring(0, 40);
-      const record = {
-        transactionId: txId,
-        hash,
-        timestamp: now,
-        blockNumber: Math.floor(Math.random() * 1000000) + 18000000,
-        verified: true,
-        network: 'Ethereum (Simulated)',
-      };
+      const record = { transactionId: txId, hash, timestamp: now, blockNumber: Math.floor(Math.random() * 1000000) + 18000000, verified: true, network: 'Ethereum (Simulated)' };
       const entry: AuditEntry = {
-        id: `a${Date.now()}`,
-        timestamp: now,
-        userId: currentUser.id,
-        userName: currentUser.name,
-        action: 'Blockchain Verified',
+        id: `a${Date.now()}`, timestamp: now, userId: currentUser.id,
+        userName: currentUser.name, action: 'Blockchain Verified',
         details: `Document hash recorded on blockchain: ${hash.substring(0, 16)}...`,
       };
       return { ...c, updatedAt: now, blockchainRecord: record, auditTrail: [...c.auditTrail, entry] };
@@ -159,9 +129,9 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
 
   return (
     <AppContext.Provider value={{
-      currentUser, setCurrentUser, users: MOCK_USERS, cases,
-      getCaseById, createCase, updateCaseStatus, signCase,
-      addAuditEntry, generateBlockchainRecord, searchCases,
+      currentUser, cases, getCaseById, createCase,
+      updateCaseStatus, signCase, addAuditEntry,
+      generateBlockchainRecord, searchCases,
     }}>
       {children}
     </AppContext.Provider>

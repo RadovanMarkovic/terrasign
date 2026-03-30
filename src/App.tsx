@@ -3,7 +3,9 @@ import { BrowserRouter, Route, Routes } from "react-router-dom";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
+import { AuthProvider } from "@/hooks/useAuth";
 import { AppProvider } from "@/context/AppContext";
+import ProtectedRoute from "@/components/ProtectedRoute";
 import AppSidebar from "@/components/AppSidebar";
 import Dashboard from "@/pages/Dashboard";
 import CaseDetail from "@/pages/CaseDetail";
@@ -12,6 +14,8 @@ import CaseList from "@/pages/CaseList";
 import SearchPage from "@/pages/SearchPage";
 import BlockchainPage from "@/pages/BlockchainPage";
 import UsersPage from "@/pages/UsersPage";
+import LoginPage from "@/pages/LoginPage";
+import SignupPage from "@/pages/SignupPage";
 import NotFound from "./pages/NotFound.tsx";
 
 const queryClient = new QueryClient();
@@ -23,27 +27,45 @@ const AppLayout = ({ children }: { children: React.ReactNode }) => (
   </div>
 );
 
+const ProtectedLayout = ({ children, roles }: { children: React.ReactNode; roles?: Array<'buyer' | 'seller' | 'notary' | 'registry' | 'admin'> }) => (
+  <ProtectedRoute allowedRoles={roles}>
+    <AppLayout>{children}</AppLayout>
+  </ProtectedRoute>
+);
+
 const App = () => (
   <QueryClientProvider client={queryClient}>
     <TooltipProvider>
-      <AppProvider>
-        <Toaster />
-        <Sonner />
-        <BrowserRouter>
-          <AppLayout>
+      <AuthProvider>
+        <AppProvider>
+          <Toaster />
+          <Sonner />
+          <BrowserRouter>
             <Routes>
-              <Route path="/" element={<Dashboard />} />
-              <Route path="/cases" element={<CaseList />} />
-              <Route path="/cases/new" element={<CreateCase />} />
-              <Route path="/cases/:id" element={<CaseDetail />} />
-              <Route path="/search" element={<SearchPage />} />
-              <Route path="/blockchain" element={<BlockchainPage />} />
-              <Route path="/users" element={<UsersPage />} />
+              {/* Public routes */}
+              <Route path="/login" element={<LoginPage />} />
+              <Route path="/signup" element={<SignupPage />} />
+
+              {/* Protected routes - all roles */}
+              <Route path="/" element={<ProtectedLayout><Dashboard /></ProtectedLayout>} />
+              <Route path="/cases/:id" element={<ProtectedLayout><CaseDetail /></ProtectedLayout>} />
+
+              {/* Notary only */}
+              <Route path="/cases/new" element={<ProtectedLayout roles={['notary']}><CreateCase /></ProtectedLayout>} />
+
+              {/* Notary, Registry, Admin */}
+              <Route path="/cases" element={<ProtectedLayout roles={['notary', 'registry', 'admin']}><CaseList /></ProtectedLayout>} />
+              <Route path="/search" element={<ProtectedLayout roles={['notary', 'registry', 'admin']}><SearchPage /></ProtectedLayout>} />
+              <Route path="/blockchain" element={<ProtectedLayout roles={['notary', 'registry', 'admin']}><BlockchainPage /></ProtectedLayout>} />
+
+              {/* Admin only */}
+              <Route path="/users" element={<ProtectedLayout roles={['admin']}><UsersPage /></ProtectedLayout>} />
+
               <Route path="*" element={<NotFound />} />
             </Routes>
-          </AppLayout>
-        </BrowserRouter>
-      </AppProvider>
+          </BrowserRouter>
+        </AppProvider>
+      </AuthProvider>
     </TooltipProvider>
   </QueryClientProvider>
 );
