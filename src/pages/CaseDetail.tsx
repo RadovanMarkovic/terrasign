@@ -115,7 +115,7 @@ const CaseDetail = () => {
             <Button
               key={ns.next}
               variant={ns.next === 'rejected' ? 'destructive' : 'default'}
-              disabled={actionLoading || (ns.next === 'notarized' && !allSigned)}
+              disabled={actionLoading || (ns.next === 'notarized' && !allSigned) || (ns.next === 'notarized' && needsAdditionalConsent)}
               onClick={() => handleAction(() => updateCaseStatus(c.id, ns.next), `Status updated to ${ns.label}`)}
             >
               <ArrowRight className="h-4 w-4 mr-2" />{ns.label}
