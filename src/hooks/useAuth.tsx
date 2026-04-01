@@ -104,6 +104,12 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
   }, [fetchUserProfile]);
 
   const signUp = useCallback(async (email: string, password: string, fullName: string, role: UserRole) => {
+    // Only buyer and seller can self-register
+    const allowedPublicRoles: UserRole[] = ['buyer', 'seller'];
+    if (!allowedPublicRoles.includes(role)) {
+      return { error: 'This role cannot be registered publicly. Contact an administrator.' };
+    }
+
     const { error } = await supabase.auth.signUp({
       email,
       password,
@@ -114,9 +120,6 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
     });
     if (error) return { error: error.message };
 
-    // Update the role after signup (the trigger creates 'buyer' by default)
-    // We'll update it once the user is created
-    // For now, store desired role in localStorage temporarily
     if (role !== 'buyer') {
       localStorage.setItem('pending_role', role);
     }

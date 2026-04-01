@@ -24,6 +24,7 @@ const ProtectedRoute = ({ children, allowedRoles }: ProtectedRouteProps) => {
   }
 
   if (allowedRoles && !allowedRoles.includes(user.role)) {
+    // Redirect unauthorized roles to dashboard instead of a blank page
     return <Navigate to="/" replace />;
   }
 
