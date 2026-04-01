@@ -154,7 +154,7 @@ const CreateCase = () => {
 
   const validation = useMemo((): ValidationError[] => {
     const errors: ValidationError[] = [];
-    if (!form.contractNumber.trim()) errors.push({ field: 'contractNumber', message: 'Contract number is required', severity: 'error' });
+    // Contract number is auto-generated, no validation needed
     if (!form.price || parseFloat(form.price) <= 0) errors.push({ field: 'price', message: 'Price must be greater than zero', severity: 'error' });
     if (!form.parcelNumber.trim()) errors.push({ field: 'parcelNumber', message: 'Parcel number is required', severity: 'error' });
     if (!form.buyerName.trim()) errors.push({ field: 'buyerName', message: 'Buyer name is required', severity: 'error' });
