@@ -21,7 +21,6 @@ interface AppContextType {
 }
 
 interface CreateCaseInput {
-  contractNumber: string;
   contractDate: string;
   price: number;
   currency: string;
