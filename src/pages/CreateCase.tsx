@@ -185,7 +185,6 @@ const CreateCase = () => {
     try {
       const newCase = await createCase({
         contractDate: form.contractDate,
-        contractDate: form.contractDate,
         price: parseFloat(form.price),
         currency: form.currency,
         paymentMethod: form.paymentMethod,
