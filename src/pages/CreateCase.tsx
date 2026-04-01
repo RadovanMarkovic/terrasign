@@ -305,7 +305,12 @@ const CreateCase = () => {
         <Card>
           <CardHeader><CardTitle className="text-sm">Contract Details</CardTitle></CardHeader>
           <CardContent className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <Field label="Contract Number *" value={form.contractNumber} onChange={v => update('contractNumber', v)} placeholder="SV-2024-004" error={fieldError('contractNumber')} />
+            <div className="space-y-1.5">
+              <Label className="text-xs text-muted-foreground">Contract Number</Label>
+              <div className="flex items-center h-10 rounded-md border border-input bg-muted/50 px-3 text-sm text-muted-foreground">
+                Auto-generated on save
+              </div>
+            </div>
             <Field label="Date *" value={form.contractDate} onChange={v => update('contractDate', v)} type="date" error={fieldError('contractDate')} />
             <Field label="Price *" value={form.price} onChange={v => update('price', v)} type="number" placeholder="250000" error={fieldError('price')} />
             <div className="space-y-2">
