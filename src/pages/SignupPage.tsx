@@ -13,9 +13,6 @@ import type { UserRole } from '@/types';
 const ROLES: { value: UserRole; label: string; icon: React.ReactNode; description: string }[] = [
   { value: 'buyer', label: 'Buyer', icon: <User className="h-4 w-4" />, description: 'Purchase real estate' },
   { value: 'seller', label: 'Seller', icon: <Building2 className="h-4 w-4" />, description: 'Sell real estate' },
-  { value: 'notary', label: 'Notary', icon: <Scale className="h-4 w-4" />, description: 'Validate & notarize contracts' },
-  { value: 'registry', label: 'Registry Officer', icon: <FileCheck className="h-4 w-4" />, description: 'Land registry operations' },
-  { value: 'admin', label: 'Admin', icon: <Shield className="h-4 w-4" />, description: 'System administration' },
 ];
 
 const SignupPage = () => {
