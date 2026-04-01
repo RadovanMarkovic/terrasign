@@ -184,7 +184,7 @@ const CreateCase = () => {
     setLoading(true);
     try {
       const newCase = await createCase({
-        contractNumber: form.contractNumber,
+        contractDate: form.contractDate,
         contractDate: form.contractDate,
         price: parseFloat(form.price),
         currency: form.currency,

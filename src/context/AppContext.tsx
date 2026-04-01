@@ -216,7 +216,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       user_id: currentUser.id,
       user_name: currentUser.name,
       action: 'Case Created',
-      details: `Contract ${data.contractNumber} created`,
+      details: `Contract ${contractNumber} created`,
     });
 
     await queryClient.invalidateQueries({ queryKey: ['cases'] });
