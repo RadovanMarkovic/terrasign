@@ -153,6 +153,7 @@ export type Database = {
           contract_number: string
           contract_text: string | null
           created_at: string
+          created_by: string
           currency: string
           id: string
           notary_id: string
@@ -171,6 +172,7 @@ export type Database = {
           contract_number: string
           contract_text?: string | null
           created_at?: string
+          created_by?: string
           currency?: string
           id?: string
           notary_id: string
@@ -189,6 +191,7 @@ export type Database = {
           contract_number?: string
           contract_text?: string | null
           created_at?: string
+          created_by?: string
           currency?: string
           id?: string
           notary_id?: string
