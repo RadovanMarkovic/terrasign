@@ -21,7 +21,6 @@ interface AppContextType {
 }
 
 interface CreateCaseInput {
-  contractNumber: string;
   contractDate: string;
   price: number;
   currency: string;
@@ -171,9 +170,14 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   }, [cases]);
 
   const createCase = useCallback(async (data: CreateCaseInput): Promise<ContractCase> => {
-    // 1. Insert case
+    // 1. Generate contract number
+    const { data: contractNumData, error: contractNumErr } = await supabase.rpc('generate_contract_number');
+    if (contractNumErr || !contractNumData) throw new Error(contractNumErr?.message || 'Failed to generate contract number');
+    const contractNumber = contractNumData as string;
+
+    // 2. Insert case
     const { data: newCase, error: caseErr } = await supabase.from('cases').insert({
-      contract_number: data.contractNumber,
+      contract_number: contractNumber,
       contract_date: data.contractDate,
       price: data.price,
       currency: data.currency,
@@ -212,7 +216,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       user_id: currentUser.id,
       user_name: currentUser.name,
       action: 'Case Created',
-      details: `Contract ${data.contractNumber} created`,
+      details: `Contract ${contractNumber} created`,
     });
 
     await queryClient.invalidateQueries({ queryKey: ['cases'] });
