@@ -18,15 +18,15 @@ const SellerConsentsList = () => {
   return (
     <div className="max-w-2xl mx-auto space-y-6">
       <div>
-        <h1 className="text-2xl font-display font-bold">Saglasnost za prenos prava</h1>
-        <p className="text-sm text-muted-foreground mt-1">Upravljajte saglasnostima za Clausula Intabulandi.</p>
+        <h1 className="text-2xl font-display font-bold">Transfer Consent</h1>
+        <p className="text-sm text-muted-foreground mt-1">Manage Clausula Intabulandi consents.</p>
       </div>
 
       {myCases.length === 0 ? (
         <Card className="border-dashed">
           <CardContent className="py-12 text-center">
             <FileText className="h-10 w-10 text-muted-foreground/40 mx-auto mb-3" />
-            <p className="text-sm text-muted-foreground">Nemate dodeljene ugovore.</p>
+            <p className="text-sm text-muted-foreground">No contracts assigned to you.</p>
           </CardContent>
         </Card>
       ) : (
@@ -48,18 +48,18 @@ const SellerConsentsList = () => {
                       )}
                       <div>
                         <p className="text-sm font-medium">{c.contractNumber}</p>
-                        <p className="text-xs text-muted-foreground">{c.property.address || 'Nema adrese'}</p>
+                        <p className="text-xs text-muted-foreground">{c.property.address || 'No address'}</p>
                       </div>
                     </div>
                     <div className="flex items-center gap-3">
                       {needsConsent && (
-                        <Badge variant="outline" className="text-warning border-warning/30 text-xs">Potrebna</Badge>
+                        <Badge variant="outline" className="text-warning border-warning/30 text-xs">Needs Action</Badge>
                       )}
                       {hasConsent && (
-                        <Badge variant="outline" className="text-success border-success/30 text-xs">Data</Badge>
+                        <Badge variant="outline" className="text-success border-success/30 text-xs">Signed</Badge>
                       )}
                       {noConsentNeeded && (
-                        <Badge variant="outline" className="text-muted-foreground text-xs">Nije potrebna</Badge>
+                        <Badge variant="outline" className="text-muted-foreground text-xs">Not Required</Badge>
                       )}
                       <ArrowRight className="h-4 w-4 text-muted-foreground" />
                     </div>

@@ -18,15 +18,15 @@ const SellerContractsList = () => {
   return (
     <div className="max-w-2xl mx-auto space-y-6">
       <div>
-        <h1 className="text-2xl font-display font-bold">Pregled ugovora</h1>
-        <p className="text-sm text-muted-foreground mt-1">Pregledajte tekst i detalje vaših ugovora.</p>
+        <h1 className="text-2xl font-display font-bold">Contract Overview</h1>
+        <p className="text-sm text-muted-foreground mt-1">Review the text and details of your contracts.</p>
       </div>
 
       {myCases.length === 0 ? (
         <Card className="border-dashed">
           <CardContent className="py-12 text-center">
             <FileText className="h-10 w-10 text-muted-foreground/40 mx-auto mb-3" />
-            <p className="text-sm text-muted-foreground">Nemate dodeljene ugovore.</p>
+            <p className="text-sm text-muted-foreground">No contracts assigned to you.</p>
           </CardContent>
         </Card>
       ) : (
@@ -39,7 +39,7 @@ const SellerContractsList = () => {
                     <Eye className="h-4 w-4 text-primary shrink-0" />
                     <div>
                       <p className="text-sm font-medium">{c.contractNumber}</p>
-                      <p className="text-xs text-muted-foreground">{c.property.address || 'Nema adrese'}</p>
+                      <p className="text-xs text-muted-foreground">{c.property.address || 'No address'}</p>
                     </div>
                   </div>
                   <div className="flex items-center gap-3">

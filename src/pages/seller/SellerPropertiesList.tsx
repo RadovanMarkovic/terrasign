@@ -18,15 +18,15 @@ const SellerPropertiesList = () => {
   return (
     <div className="max-w-2xl mx-auto space-y-6">
       <div>
-        <h1 className="text-2xl font-display font-bold">Potvrda podataka o nepokretnosti</h1>
-        <p className="text-sm text-muted-foreground mt-1">Potvrdite podatke o nepokretnosti pre potpisivanja.</p>
+        <h1 className="text-2xl font-display font-bold">Property Data Confirmation</h1>
+        <p className="text-sm text-muted-foreground mt-1">Verify property details before signing.</p>
       </div>
 
       {myCases.length === 0 ? (
         <Card className="border-dashed">
           <CardContent className="py-12 text-center">
             <FileText className="h-10 w-10 text-muted-foreground/40 mx-auto mb-3" />
-            <p className="text-sm text-muted-foreground">Nemate dodeljene ugovore.</p>
+            <p className="text-sm text-muted-foreground">No contracts assigned to you.</p>
           </CardContent>
         </Card>
       ) : (
@@ -38,8 +38,8 @@ const SellerPropertiesList = () => {
                   <div className="flex items-center gap-3">
                     <MapPin className="h-4 w-4 text-primary shrink-0" />
                     <div>
-                      <p className="text-sm font-medium">{c.property.parcelNumber || 'Bez parcele'}</p>
-                      <p className="text-xs text-muted-foreground">{c.property.address || 'Nema adrese'} · {c.property.size || '—'} m²</p>
+                      <p className="text-sm font-medium">{c.property.parcelNumber || 'No parcel'}</p>
+                      <p className="text-xs text-muted-foreground">{c.property.address || 'No address'} · {c.property.size || '—'} m²</p>
                     </div>
                   </div>
                   <div className="flex items-center gap-3">
