@@ -421,24 +421,19 @@ const CaseDetail = () => {
                       <span className="font-medium">Verified on Blockchain</span>
                     </div>
                     <div className="space-y-3 text-sm">
-                      <Row label="Transaction Hash" value={c.blockchainRecord.transactionId} mono />
+                      <Row label="TX Signature" value={c.blockchainRecord.transactionId} mono />
                       <Row label="Document Hash" value={c.blockchainRecord.hash} mono />
-                      {c.blockchainRecord.blockNumber > 0 && (
-                        <Row label="Block #" value={c.blockchainRecord.blockNumber.toString()} />
-                      )}
-                      <Row label="Network" value={c.blockchainRecord.network} />
+                      <Row label="Network" value="Solana Devnet" />
                       <Row label="Timestamp" value={new Date(c.blockchainRecord.timestamp).toLocaleString()} />
                     </div>
-                    {c.blockchainRecord.network?.includes('Solana') && (
-                      <a
-                        href={`https://solscan.io/tx/${c.blockchainRecord.transactionId}?cluster=devnet`}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="inline-flex items-center gap-1.5 text-sm text-primary hover:underline font-medium"
-                      >
-                        <ExternalLink className="h-4 w-4" />View on Solscan
-                      </a>
-                    )}
+                    <a
+                      href={`https://solscan.io/tx/${c.blockchainRecord.transactionId}?cluster=devnet`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1.5 text-sm text-primary hover:underline font-medium"
+                    >
+                      <ExternalLink className="h-4 w-4" />View on Solscan
+                    </a>
                   </div>
                 ) : (
                   <div className="text-center py-8">
