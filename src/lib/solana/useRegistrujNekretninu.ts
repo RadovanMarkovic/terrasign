@@ -19,18 +19,18 @@ export function useRegistrujNekretninu() {
   const [loading, setLoading] = useState(false);
 
   const execute = useCallback(async (params: RegistrationParams): Promise<string> => {
-    // Validate wallet
     if (!wallet.publicKey || !wallet.signTransaction) {
       throw new Error('Wallet not connected. Please connect your Phantom wallet first.');
     }
 
-    // Validate inputs before proceeding
     if (!params.brojParcele || params.brojParcele.trim() === '') {
       throw new Error('Parcel number (brojParcele) is required and cannot be empty.');
     }
-    if (params.cena === undefined || params.cena === null || isNaN(Number(params.cena))) {
+
+    if (params.cena === undefined || params.cena === null || Number.isNaN(Number(params.cena))) {
       throw new Error('Price (cena) is required and must be a valid number.');
     }
+
     if (!params.adresaNekretnine || params.adresaNekretnine.trim() === '') {
       throw new Error('Property address (adresaNekretnine) is required and cannot be empty.');
     }
@@ -38,13 +38,6 @@ export function useRegistrujNekretninu() {
     const parcelNumber = params.brojParcele.trim();
     const priceValue = Math.round(Number(params.cena));
     const address = params.adresaNekretnine.trim();
-
-    console.log('[Solana] Starting registration with params:', {
-      brojParcele: parcelNumber,
-      cena: priceValue,
-      adresaNekretnine: address,
-      wallet: wallet.publicKey.toBase58(),
-    });
 
     setLoading(true);
     try {
@@ -57,25 +50,25 @@ export function useRegistrujNekretninu() {
       const programId = new PublicKey(PROGRAM_ID);
       // @ts-ignore - Anchor version typing mismatch
       const program = new Program(TERRA_SIGN_IDL as unknown as Idl, programId, provider);
-
       const prodavacKey = new PublicKey(params.prodavacPubkey || DUMMY_SELLER_PUBKEY);
 
-      // Derive PDA: seeds = ["nekretnina", parcel_number]
       const [nekretninaPda] = PublicKey.findProgramAddressSync(
         [Buffer.from('nekretnina'), Buffer.from(parcelNumber)],
         programId
       );
 
-      console.log('[Solana] PDA:', nekretninaPda.toBase58());
-      console.log('[Solana] BN price:', priceValue.toString());
-
-      // Convert price to BN safely
-      const priceBN = new BN(priceValue.toString());
+      console.log('Blockchain Payload:', {
+        parcel_number: parcelNumber,
+        priceValue,
+        address,
+        nekretninaPda: nekretninaPda.toBase58(),
+        programId: programId.toBase58(),
+      });
 
       const tx = await program.methods
         .registrujNekretninu(
           parcelNumber,
-          priceBN,
+          new BN(String(priceValue)),
           address
         )
         .accounts({
@@ -108,3 +101,4 @@ export function useRegistrujNekretninu() {
     publicKey: wallet.publicKey,
   };
 }
+
