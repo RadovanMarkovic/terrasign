@@ -18,6 +18,16 @@ import LoginPage from "@/pages/LoginPage";
 import SignupPage from "@/pages/SignupPage";
 import NotFound from "./pages/NotFound.tsx";
 
+// Seller pages
+import SellerContractsList from "@/pages/seller/SellerContractsList";
+import SellerContractReview from "@/pages/seller/SellerContractReview";
+import SellerPropertiesList from "@/pages/seller/SellerPropertiesList";
+import SellerPropertyConfirmation from "@/pages/seller/SellerPropertyConfirmation";
+import SellerConsentsList from "@/pages/seller/SellerConsentsList";
+import SellerTransferConsent from "@/pages/seller/SellerTransferConsent";
+import SellerSignaturesList from "@/pages/seller/SellerSignaturesList";
+import SellerSign from "@/pages/seller/SellerSign";
+
 const queryClient = new QueryClient();
 
 const AppLayout = ({ children }: { children: React.ReactNode }) => (
@@ -49,6 +59,16 @@ const App = () => (
               {/* Protected routes - all roles */}
               <Route path="/" element={<ProtectedLayout><Dashboard /></ProtectedLayout>} />
               <Route path="/cases/:id" element={<ProtectedLayout><CaseDetail /></ProtectedLayout>} />
+
+              {/* Seller routes */}
+              <Route path="/seller/contracts" element={<ProtectedLayout roles={['seller']}><SellerContractsList /></ProtectedLayout>} />
+              <Route path="/seller/contract/:id" element={<ProtectedLayout roles={['seller']}><SellerContractReview /></ProtectedLayout>} />
+              <Route path="/seller/properties" element={<ProtectedLayout roles={['seller']}><SellerPropertiesList /></ProtectedLayout>} />
+              <Route path="/seller/property/:id" element={<ProtectedLayout roles={['seller']}><SellerPropertyConfirmation /></ProtectedLayout>} />
+              <Route path="/seller/consents" element={<ProtectedLayout roles={['seller']}><SellerConsentsList /></ProtectedLayout>} />
+              <Route path="/seller/consent/:id" element={<ProtectedLayout roles={['seller']}><SellerTransferConsent /></ProtectedLayout>} />
+              <Route path="/seller/signatures" element={<ProtectedLayout roles={['seller']}><SellerSignaturesList /></ProtectedLayout>} />
+              <Route path="/seller/sign/:id" element={<ProtectedLayout roles={['seller']}><SellerSign /></ProtectedLayout>} />
 
               {/* Notary only */}
               <Route path="/cases/new" element={<ProtectedLayout roles={['notary']}><CreateCase /></ProtectedLayout>} />
