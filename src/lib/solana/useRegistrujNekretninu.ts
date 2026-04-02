@@ -35,6 +35,11 @@ export function useRegistrujNekretninu() {
     const cena = String(params.cena ?? '');
     const address = String(params.adresaNekretnine || '').trim();
 
+    if (!parcelNumber) {
+      console.error('PDA Error: brojParcele is missing!');
+      throw new Error('Cannot derive PDA: parcel number is empty.');
+    }
+
     setLoading(true);
     try {
       const provider = new AnchorProvider(
@@ -46,7 +51,17 @@ export function useRegistrujNekretninu() {
       const programId = new PublicKey(PROGRAM_ID);
       // @ts-ignore - Anchor version typing mismatch
       const program = new Program(TERRA_SIGN_IDL as unknown as Idl, programId, provider);
-      const prodavacKey = new PublicKey(params.prodavacPubkey || DUMMY_SELLER_PUBKEY);
+
+      // Use the connected wallet as prodavac to avoid invalid pubkey errors
+      const prodavacKey = params.prodavacPubkey
+        ? new PublicKey(params.prodavacPubkey)
+        : wallet.publicKey!;
+
+      console.log('[Solana] PDA seeds:', {
+        seed0: 'nekretnina',
+        seed1: parcelNumber,
+        prodavac: prodavacKey.toBase58(),
+      });
 
       const [nekretninaPda] = PublicKey.findProgramAddressSync(
         [Buffer.from('nekretnina'), Buffer.from(parcelNumber)],
