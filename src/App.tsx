@@ -28,6 +28,9 @@ import SellerTransferConsent from "@/pages/seller/SellerTransferConsent";
 import SellerSignaturesList from "@/pages/seller/SellerSignaturesList";
 import SellerSign from "@/pages/seller/SellerSign";
 
+// Registry pages
+import RegistryCaseReview from "@/pages/registry/RegistryCaseReview";
+
 const queryClient = new QueryClient();
 
 const AppLayout = ({ children }: { children: React.ReactNode }) => (
