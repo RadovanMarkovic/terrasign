@@ -1,0 +1,341 @@
+import { useParams, useNavigate } from 'react-router-dom';
+import { useApp } from '@/context/AppContext';
+import StatusBadge from '@/components/StatusBadge';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Button } from '@/components/ui/button';
+import { Badge } from '@/components/ui/badge';
+import { Textarea } from '@/components/ui/textarea';
+import {
+  Shield, User, MapPin, FileText, CheckCircle2, XCircle,
+  ArrowRight, Loader2, Clock, AlertTriangle, Link2,
+} from 'lucide-react';
+import { CaseStatus } from '@/types';
+import { motion } from 'framer-motion';
+import { useState } from 'react';
+import { toast } from 'sonner';
+
+const RegistryCaseReview = () => {
+  const { id } = useParams<{ id: string }>();
+  const navigate = useNavigate();
+  const {
+    getCaseById, currentUser, updateCaseStatus,
+    generateBlockchainRecord, addAuditEntry, casesLoading,
+  } = useApp();
+
+  const [actionLoading, setActionLoading] = useState(false);
+  const [rejectionReason, setRejectionReason] = useState('');
+  const [showRejectForm, setShowRejectForm] = useState(false);
+
+  const c = getCaseById(id!);
+
+  if (casesLoading) {
+    return <div className="flex items-center justify-center py-20"><Loader2 className="h-8 w-8 animate-spin text-primary" /></div>;
+  }
+
+  if (!c) return <div className="p-8 text-center text-muted-foreground">Case not found.</div>;
+
+  const handleDecision = async (decision: 'completed' | 'rejected') => {
+    setActionLoading(true);
+    try {
+      if (decision === 'completed') {
+        // Generate blockchain record for final title deed
+        await generateBlockchainRecord(c.id);
+        await updateCaseStatus(c.id, 'completed');
+        await addAuditEntry(c.id, 'Registration Completed', 'Registry Officer completed ownership registration. Blockchain transaction hash generated for title deed.');
+        toast.success('Registration completed successfully. Blockchain record created.');
+      } else if (decision === 'rejected') {
+        if (!rejectionReason.trim()) {
+          toast.error('Please provide a reason for rejection.');
+          setActionLoading(false);
+          return;
+        }
+        await updateCaseStatus(c.id, 'rejected');
+        await addAuditEntry(c.id, 'Registration Rejected', `Reason: ${rejectionReason}`);
+        toast.success('Case has been rejected.');
+      }
+      navigate('/');
+    } catch (err: any) {
+      toast.error(err.message || 'Action failed');
+    } finally {
+      setActionLoading(false);
+    }
+  };
+
+  const handleRequestInfo = async () => {
+    setActionLoading(true);
+    try {
+      await addAuditEntry(c.id, 'Additional Information Requested', 'Registry Officer requested additional information before proceeding.');
+      toast.success('Additional information request logged.');
+    } catch (err: any) {
+      toast.error(err.message || 'Action failed');
+    } finally {
+      setActionLoading(false);
+    }
+  };
+
+  return (
+    <div className="space-y-6 max-w-4xl">
+      {/* Header */}
+      <div>
+        <button onClick={() => navigate('/')} className="text-xs text-muted-foreground hover:text-foreground mb-1">← Back to Dashboard</button>
+        <div className="flex items-center justify-between">
+          <div>
+            <h1 className="text-2xl font-display font-bold">{c.contractNumber}</h1>
+            <div className="flex items-center gap-2 mt-1">
+              <StatusBadge status={c.status} />
+              {c.blockchainRecord?.verified && (
+                <Badge variant="outline" className="text-success border-success/30 text-xs">
+                  <Shield className="h-3 w-3 mr-1" />Blockchain Verified
+                </Badge>
+              )}
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* Digital Proof Section */}
+      <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }}>
+        <Card className="border-primary/20">
+          <CardHeader>
+            <CardTitle className="text-sm flex items-center gap-2">
+              <Shield className="h-4 w-4 text-primary" />
+              Digital Proof & Verification
+            </CardTitle>
+          </CardHeader>
+          <CardContent>
+            {c.blockchainRecord ? (
+              <div className="space-y-3">
+                <div className="flex items-center gap-2">
+                  <Badge className="bg-success/15 text-success border-0">
+                    <CheckCircle2 className="h-3 w-3 mr-1" />Verified — Document Integrity Confirmed
+                  </Badge>
+                </div>
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-sm">
+                  <div>
+                    <p className="text-xs text-muted-foreground">SHA-256 Document Hash</p>
+                    <p className="font-mono text-xs break-all mt-0.5">{c.blockchainRecord.hash}</p>
+                  </div>
+                  <div>
+                    <p className="text-xs text-muted-foreground">Transaction ID</p>
+                    <p className="font-mono text-xs break-all mt-0.5">{c.blockchainRecord.transactionId}</p>
+                  </div>
+                  <div>
+                    <p className="text-xs text-muted-foreground">Block Number</p>
+                    <p className="font-mono text-xs mt-0.5">{c.blockchainRecord.blockNumber}</p>
+                  </div>
+                  <div>
+                    <p className="text-xs text-muted-foreground">Network</p>
+                    <p className="text-xs mt-0.5">{c.blockchainRecord.network}</p>
+                  </div>
+                </div>
+              </div>
+            ) : (
+              <div className="flex items-center gap-3 py-2">
+                <AlertTriangle className="h-5 w-5 text-warning" />
+                <p className="text-sm text-muted-foreground">No blockchain record yet. One will be generated upon registration completion.</p>
+              </div>
+            )}
+          </CardContent>
+        </Card>
+      </motion.div>
+
+      {/* Participant Data */}
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+        {c.participants.map(p => (
+          <motion.div key={p.id} initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
+            <Card>
+              <CardHeader className="pb-2">
+                <CardTitle className="text-sm flex items-center gap-2 capitalize">
+                  <User className="h-4 w-4" />{p.role}
+                </CardTitle>
+              </CardHeader>
+              <CardContent className="space-y-2 text-sm">
+                <Row label="Name" value={p.name} />
+                <Row label="Email" value={p.email || '—'} />
+                <Row label="ID Number" value={p.idNumber || '—'} />
+                <Row label="Address" value={p.address || '—'} />
+                <div className="flex justify-between items-center pt-1">
+                  <span className="text-muted-foreground">Signed</span>
+                  {p.signed ? (
+                    <Badge className="bg-success/15 text-success border-0 text-xs">
+                      <CheckCircle2 className="h-3 w-3 mr-1" />Signed
+                    </Badge>
+                  ) : (
+                    <Badge variant="outline" className="text-muted-foreground text-xs">
+                      <XCircle className="h-3 w-3 mr-1" />Pending
+                    </Badge>
+                  )}
+                </div>
+              </CardContent>
+            </Card>
+          </motion.div>
+        ))}
+      </div>
+
+      {/* Property & Contract Info */}
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <Card>
+          <CardHeader>
+            <CardTitle className="text-sm flex items-center gap-2">
+              <MapPin className="h-4 w-4" />Property Details
+            </CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-2 text-sm">
+            <Row label="Parcel Number" value={c.property.parcelNumber || '—'} />
+            <Row label="Address" value={c.property.address || '—'} />
+            <Row label="Size" value={c.property.size || '—'} />
+            <Row label="Type" value={c.property.type} />
+          </CardContent>
+        </Card>
+        <Card>
+          <CardHeader>
+            <CardTitle className="text-sm flex items-center gap-2">
+              <FileText className="h-4 w-4" />Contract Details
+            </CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-2 text-sm">
+            <Row label="Contract #" value={c.contractNumber} />
+            <Row label="Date" value={new Date(c.contractDate).toLocaleDateString()} />
+            <Row label="Price" value={`${c.price.toLocaleString()} ${c.currency}`} />
+            <Row label="Payment" value={c.paymentMethod} />
+            <Row label="Notary" value={c.notaryName} />
+            <Row label="Clausula Intabulandi" value={c.clausulaIntabulandi ? '✓ Present' : '✗ Missing'} />
+          </CardContent>
+        </Card>
+      </div>
+
+      {/* Contract Text (read-only) */}
+      {c.contractText && (
+        <Card>
+          <CardHeader>
+            <CardTitle className="text-sm flex items-center gap-2">
+              <FileText className="h-4 w-4" />Contract Text (Read-Only)
+            </CardTitle>
+          </CardHeader>
+          <CardContent>
+            <div className="bg-muted/50 rounded-lg p-4 max-h-60 overflow-y-auto">
+              <p className="text-sm whitespace-pre-wrap text-muted-foreground">{c.contractText}</p>
+            </div>
+          </CardContent>
+        </Card>
+      )}
+
+      {/* Final Decision Panel */}
+      {c.status === 'submitted_registry' && (
+        <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }}>
+          <Card className="border-primary/30 bg-primary/5">
+            <CardHeader>
+              <CardTitle className="text-base flex items-center gap-2">
+                <ArrowRight className="h-4 w-4 text-primary" />
+                Final Decision
+              </CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-4">
+              <p className="text-sm text-muted-foreground">
+                Review the case details above and make a final decision on the property registration.
+              </p>
+
+              {showRejectForm && (
+                <div className="space-y-2">
+                  <label className="text-sm font-medium">Reason for Rejection</label>
+                  <Textarea
+                    placeholder="Provide a detailed reason for rejecting this registration..."
+                    value={rejectionReason}
+                    onChange={(e) => setRejectionReason(e.target.value)}
+                    rows={3}
+                  />
+                </div>
+              )}
+
+              <div className="flex flex-wrap gap-3">
+                <Button
+                  disabled={actionLoading}
+                  onClick={() => handleDecision('completed')}
+                  className="bg-success hover:bg-success/90 text-success-foreground"
+                >
+                  <CheckCircle2 className="h-4 w-4 mr-2" />
+                  Registration Completed
+                </Button>
+                <Button
+                  variant="outline"
+                  disabled={actionLoading}
+                  onClick={handleRequestInfo}
+                >
+                  <AlertTriangle className="h-4 w-4 mr-2" />
+                  Additional Info Required
+                </Button>
+                {!showRejectForm ? (
+                  <Button
+                    variant="destructive"
+                    disabled={actionLoading}
+                    onClick={() => setShowRejectForm(true)}
+                  >
+                    <XCircle className="h-4 w-4 mr-2" />
+                    Reject
+                  </Button>
+                ) : (
+                  <div className="flex gap-2">
+                    <Button
+                      variant="destructive"
+                      disabled={actionLoading || !rejectionReason.trim()}
+                      onClick={() => handleDecision('rejected')}
+                    >
+                      <XCircle className="h-4 w-4 mr-2" />
+                      Confirm Rejection
+                    </Button>
+                    <Button
+                      variant="ghost"
+                      disabled={actionLoading}
+                      onClick={() => { setShowRejectForm(false); setRejectionReason(''); }}
+                    >
+                      Cancel
+                    </Button>
+                  </div>
+                )}
+              </div>
+            </CardContent>
+          </Card>
+        </motion.div>
+      )}
+
+      {/* Audit Trail */}
+      {c.auditTrail.length > 0 && (
+        <Card>
+          <CardHeader>
+            <CardTitle className="text-sm flex items-center gap-2">
+              <Clock className="h-4 w-4" />Audit Trail
+            </CardTitle>
+          </CardHeader>
+          <CardContent>
+            <div className="space-y-0">
+              {c.auditTrail.map((a, i) => (
+                <div key={a.id} className="flex gap-4 pb-4 last:pb-0">
+                  <div className="flex flex-col items-center">
+                    <div className="h-2 w-2 rounded-full bg-primary mt-2" />
+                    {i < c.auditTrail.length - 1 && <div className="flex-1 w-px bg-border" />}
+                  </div>
+                  <div className="pb-2">
+                    <p className="text-sm font-medium">{a.action}</p>
+                    <p className="text-xs text-muted-foreground">{a.details}</p>
+                    <p className="text-xs text-muted-foreground mt-0.5">
+                      {a.userName} · {new Date(a.timestamp).toLocaleString()}
+                    </p>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </CardContent>
+        </Card>
+      )}
+    </div>
+  );
+};
+
+const Row = ({ label, value }: { label: string; value: string }) => (
+  <div className="flex justify-between">
+    <span className="text-muted-foreground">{label}</span>
+    <span className="font-medium text-right">{value}</span>
+  </div>
+);
+
+export default RegistryCaseReview;
