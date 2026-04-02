@@ -31,9 +31,9 @@ export function useRegistrujNekretninu() {
       throw new Error('Property address (adresaNekretnine) is required and cannot be empty.');
     }
 
-    const parcelNumber = params.brojParcele.trim();
-    const cena = params.cena ?? '';
-    const address = params.adresaNekretnine.trim();
+    const parcelNumber = String(params.brojParcele || '').trim();
+    const cena = String(params.cena ?? '');
+    const address = String(params.adresaNekretnine || '').trim();
 
     setLoading(true);
     try {
