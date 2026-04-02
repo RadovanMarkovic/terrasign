@@ -33,6 +33,7 @@ export function useRegistrujNekretninu() {
       );
 
       const programId = new PublicKey(PROGRAM_ID);
+      // @ts-ignore - Anchor version typing mismatch
       const program = new Program(TERRA_SIGN_IDL as unknown as Idl, programId, provider);
 
       const prodavacKey = new PublicKey(params.prodavacPubkey || DUMMY_SELLER_PUBKEY);
