@@ -89,6 +89,7 @@ const RegistryCaseReview = () => {
         await updateCaseStatus(c.id, 'completed');
         await addAuditEntry(c.id, 'Registration Completed (On-Chain)', `Property registered on Solana Devnet. Tx: ${txHash}`);
         await refetchCases();
+        setCompletedTxHash(txHash);
         toast.success('Registration completed! On-chain transaction confirmed.');
       } else if (decision === 'rejected') {
         if (!rejectionReason.trim()) {
