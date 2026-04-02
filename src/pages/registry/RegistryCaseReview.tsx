@@ -403,6 +403,40 @@ const RegistryCaseReview = () => {
           </CardContent>
         </Card>
       )}
+
+      {/* Blockchain Confirmation Dialog */}
+      <Dialog open={!!completedTxHash} onOpenChange={(open) => { if (!open) { setCompletedTxHash(null); navigate('/'); } }}>
+        <DialogContent className="sm:max-w-md">
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2 text-success">
+              <CheckCircle2 className="h-5 w-5" />
+              Contract Recorded on Blockchain
+            </DialogTitle>
+            <DialogDescription>
+              The property has been successfully registered on Solana Devnet. The contract is now complete.
+            </DialogDescription>
+          </DialogHeader>
+          <div className="space-y-3 py-2">
+            <div>
+              <p className="text-xs text-muted-foreground mb-1">Transaction Hash</p>
+              <p className="font-mono text-xs break-all bg-muted/50 p-2 rounded">{completedTxHash}</p>
+            </div>
+            <a
+              href={`https://solscan.io/tx/${completedTxHash}?cluster=devnet`}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1.5 text-sm text-primary hover:underline"
+            >
+              <ExternalLink className="h-3.5 w-3.5" />View on Solscan
+            </a>
+          </div>
+          <DialogFooter>
+            <Button onClick={() => { setCompletedTxHash(null); navigate('/'); }}>
+              Close
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 };
