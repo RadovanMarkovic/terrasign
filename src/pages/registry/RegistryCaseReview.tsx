@@ -101,7 +101,7 @@ const RegistryCaseReview = () => {
         await addAuditEntry(c.id, 'Registration Rejected', `Reason: ${rejectionReason}`);
         toast.success('Case has been rejected.');
       }
-      navigate('/');
+      if (!completedTxHash) navigate('/');
     } catch (err: any) {
       toast.error(err.message || 'Action failed');
     } finally {
