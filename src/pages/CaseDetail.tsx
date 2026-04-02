@@ -7,7 +7,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Badge } from '@/components/ui/badge';
 import {
   CheckCircle2, XCircle, PenTool, Link2, ArrowRight,
-  AlertTriangle, MapPin, User, Clock, Shield, Loader2, Info,
+  AlertTriangle, MapPin, User, Clock, Shield, Loader2, Info, ExternalLink,
 } from 'lucide-react';
 import { CaseStatus, ContractCase } from '@/types';
 import { motion } from 'framer-motion';
