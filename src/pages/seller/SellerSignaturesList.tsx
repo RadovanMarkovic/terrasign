@@ -18,15 +18,15 @@ const SellerSignaturesList = () => {
   return (
     <div className="max-w-2xl mx-auto space-y-6">
       <div>
-        <h1 className="text-2xl font-display font-bold">Digitalni potpis</h1>
-        <p className="text-sm text-muted-foreground mt-1">Potpišite vaše ugovore digitalno.</p>
+        <h1 className="text-2xl font-display font-bold">Digital Signature</h1>
+        <p className="text-sm text-muted-foreground mt-1">Sign your contracts digitally.</p>
       </div>
 
       {myCases.length === 0 ? (
         <Card className="border-dashed">
           <CardContent className="py-12 text-center">
             <FileText className="h-10 w-10 text-muted-foreground/40 mx-auto mb-3" />
-            <p className="text-sm text-muted-foreground">Nemate dodeljene ugovore.</p>
+            <p className="text-sm text-muted-foreground">No contracts assigned to you.</p>
           </CardContent>
         </Card>
       ) : (
@@ -47,14 +47,14 @@ const SellerSignaturesList = () => {
                       )}
                       <div>
                         <p className="text-sm font-medium">{c.contractNumber}</p>
-                        <p className="text-xs text-muted-foreground">{c.property.address || 'Nema adrese'}</p>
+                        <p className="text-xs text-muted-foreground">{c.property.address || 'No address'}</p>
                       </div>
                     </div>
                     <div className="flex items-center gap-3">
                       {signed ? (
-                        <Badge variant="outline" className="text-success border-success/30 text-xs">Potpisano</Badge>
+                        <Badge variant="outline" className="text-success border-success/30 text-xs">Signed</Badge>
                       ) : (
-                        <Badge variant="outline" className="text-warning border-warning/30 text-xs">Čeka potpis</Badge>
+                        <Badge variant="outline" className="text-warning border-warning/30 text-xs">Pending</Badge>
                       )}
                       <ArrowRight className="h-4 w-4 text-muted-foreground" />
                     </div>

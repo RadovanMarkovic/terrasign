@@ -19,19 +19,19 @@ const SellerTransferConsent = () => {
   }
 
   const c = getCaseById(id!);
-  if (!c) return <div className="p-8 text-center text-muted-foreground">Predmet nije pronađen.</div>;
+  if (!c) return <div className="p-8 text-center text-muted-foreground">Case not found.</div>;
 
   if (!c.additionalConsentRequired) {
     return (
       <div className="max-w-xl mx-auto space-y-6">
         <button onClick={() => navigate(-1)} className="text-xs text-muted-foreground hover:text-foreground flex items-center gap-1">
-          <ArrowLeft className="h-3 w-3" /> Nazad
+          <ArrowLeft className="h-3 w-3" /> Back
         </button>
         <Card className="border-success/30 bg-success/5">
           <CardContent className="p-6 text-center">
             <CheckCircle2 className="h-10 w-10 text-success mx-auto mb-3" />
-            <p className="text-sm font-medium">Clausula Intabulandi je prisutna u ugovoru.</p>
-            <p className="text-xs text-muted-foreground mt-1">Dodatna saglasnost nije potrebna.</p>
+            <p className="text-sm font-medium">Clausula Intabulandi is present in the contract.</p>
+            <p className="text-xs text-muted-foreground mt-1">No additional consent is required.</p>
           </CardContent>
         </Card>
       </div>
@@ -42,14 +42,14 @@ const SellerTransferConsent = () => {
     return (
       <div className="max-w-xl mx-auto space-y-6">
         <button onClick={() => navigate(-1)} className="text-xs text-muted-foreground hover:text-foreground flex items-center gap-1">
-          <ArrowLeft className="h-3 w-3" /> Nazad
+          <ArrowLeft className="h-3 w-3" /> Back
         </button>
         <Card className="border-success/30 bg-success/5">
           <CardContent className="p-6 text-center">
             <CheckCircle2 className="h-10 w-10 text-success mx-auto mb-3" />
-            <p className="text-sm font-medium">Saglasnost je već data.</p>
+            <p className="text-sm font-medium">Consent has already been given.</p>
             <p className="text-xs text-muted-foreground mt-1">
-              Potpisano: {c.additionalConsentSignedAt ? new Date(c.additionalConsentSignedAt).toLocaleString('sr-RS') : '—'}
+              Signed: {c.additionalConsentSignedAt ? new Date(c.additionalConsentSignedAt).toLocaleString() : '—'}
             </p>
           </CardContent>
         </Card>
@@ -62,17 +62,16 @@ const SellerTransferConsent = () => {
   const handleConsent = async () => {
     setSubmitting(true);
     try {
-      // Log that seller viewed and accepted clausula warning
       await addAuditEntry(
         c.id,
         'Clausula Warning Viewed & Accepted',
         'Seller explicitly viewed the clausula intabulandi legal warning and confirmed understanding of irrevocable consent for ownership transfer.'
       );
       await signAdditionalConsent(c.id);
-      toast.success('Saglasnost za prenos prava je uspešno data.');
+      toast.success('Transfer consent has been successfully granted.');
       navigate(`/cases/${c.id}`);
     } catch {
-      toast.error('Greška pri davanju saglasnosti.');
+      toast.error('Error while granting consent.');
     } finally {
       setSubmitting(false);
     }
@@ -82,9 +81,9 @@ const SellerTransferConsent = () => {
     <div className="max-w-xl mx-auto space-y-6">
       <div>
         <button onClick={() => navigate(-1)} className="text-xs text-muted-foreground hover:text-foreground mb-1 flex items-center gap-1">
-          <ArrowLeft className="h-3 w-3" /> Nazad
+          <ArrowLeft className="h-3 w-3" /> Back
         </button>
-        <h1 className="text-2xl font-display font-bold">Saglasnost za prenos prava</h1>
+        <h1 className="text-2xl font-display font-bold">Transfer Consent</h1>
         <p className="text-sm text-muted-foreground mt-1">{c.contractNumber}</p>
       </div>
 
@@ -93,14 +92,15 @@ const SellerTransferConsent = () => {
         <CardHeader className="pb-3">
           <CardTitle className="text-base flex items-center gap-2 text-warning">
             <ShieldAlert className="h-5 w-5" />
-            Pravno upozorenje — Clausula Intabulandi
+            Legal Notice — Irrevocable Consent
           </CardTitle>
         </CardHeader>
         <CardContent className="space-y-4">
           <div className="bg-warning/10 border border-warning/20 rounded-lg p-4">
             <p className="text-sm font-semibold text-foreground leading-relaxed">
-              Potpisivanjem ovog ugovora dajete neopozivu saglasnost da kupac upiše pravo
-              svojine u Katastru nepokretnosti bez daljeg učešća sa vaše strane.
+              This contract contains a Clausula Intabulandi. By signing, you provide irrevocable
+              consent for the buyer to register ownership in the Land Registry without further
+              action from you.
             </p>
           </div>
 
@@ -108,14 +108,14 @@ const SellerTransferConsent = () => {
             <div className="flex items-start gap-2">
               <Scale className="h-4 w-4 text-primary mt-0.5 shrink-0" />
               <p className="text-xs text-muted-foreground">
-                Ova klauzula ima neposredno pravno dejstvo i daje kupcu pravo na prenos vlasništva
-                u katastru bez vašeg daljeg prisustva ili saglasnosti.
+                This clause has immediate legal effect and grants the buyer the right to register
+                ownership transfer in the Land Registry without your further presence or consent.
               </p>
             </div>
             <div className="flex items-start gap-2">
               <Scale className="h-4 w-4 text-primary mt-0.5 shrink-0" />
               <p className="text-xs text-muted-foreground">
-                Jednom potpisana, ova saglasnost je neopoziva i pravno obavezujuća.
+                Once signed, this consent is irrevocable and legally binding.
               </p>
             </div>
           </div>
@@ -133,8 +133,8 @@ const SellerTransferConsent = () => {
               className="mt-0.5"
             />
             <label htmlFor="understand" className="text-sm cursor-pointer leading-relaxed">
-              Razumem da ova klauzula ima neposredno pravno dejstvo i daje kupcu pravo na
-              prenos vlasništva.
+              I acknowledge that this part of the contract has immediate legal effect for
+              ownership transfer.
             </label>
           </div>
 
@@ -146,8 +146,8 @@ const SellerTransferConsent = () => {
               className="mt-0.5"
             />
             <label htmlFor="consent" className="text-sm cursor-pointer leading-relaxed">
-              Dajem neopozivu saglasnost za upis prava svojine u korist kupca u Katastru
-              nepokretnosti, bez daljeg prisustva sa moje strane.
+              I provide irrevocable consent for the buyer to register ownership in the Land
+              Registry without further action from my side.
             </label>
           </div>
         </CardContent>
@@ -164,7 +164,7 @@ const SellerTransferConsent = () => {
         ) : (
           <CheckCircle2 className="h-4 w-4 mr-2" />
         )}
-        Dajem saglasnost za prenos
+        Grant Transfer Consent
       </Button>
     </div>
   );

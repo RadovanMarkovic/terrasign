@@ -17,11 +17,11 @@ const AppSidebar = () => {
   const role = currentUser.role;
 
   const links = [
-    { to: '/', label: role === 'seller' ? 'Moji predmeti' : 'Dashboard', icon: LayoutDashboard, roles: ['buyer', 'seller', 'notary', 'registry', 'admin'] },
-    { to: '/seller/contracts', label: 'Pregled ugovora', icon: Eye, roles: ['seller'] },
-    { to: '/seller/properties', label: 'Potvrda podataka', icon: MapPin, roles: ['seller'] },
-    { to: '/seller/consents', label: 'Saglasnost', icon: ShieldAlert, roles: ['seller'] },
-    { to: '/seller/signatures', label: 'Potpis', icon: PenTool, roles: ['seller'] },
+    { to: '/', label: role === 'seller' ? 'My Properties' : 'Dashboard', icon: LayoutDashboard, roles: ['buyer', 'seller', 'notary', 'registry', 'admin'] },
+    { to: '/seller/contracts', label: 'Contract Overview', icon: Eye, roles: ['seller'] },
+    { to: '/seller/properties', label: 'Property Confirmation', icon: MapPin, roles: ['seller'] },
+    { to: '/seller/consents', label: 'Transfer Consent', icon: ShieldAlert, roles: ['seller'] },
+    { to: '/seller/signatures', label: 'Signature', icon: PenTool, roles: ['seller'] },
     { to: '/cases/new', label: 'New Case', icon: FolderPlus, roles: ['notary'] },
     { to: '/cases', label: 'All Cases', icon: FileText, roles: ['notary', 'registry', 'admin'] },
     { to: '/search', label: 'Search', icon: Search, roles: ['notary', 'registry', 'admin'] },

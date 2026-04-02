@@ -25,24 +25,19 @@ const SellerDashboard = () => {
     c => c.additionalConsentRequired && !c.additionalConsentSigned
   );
 
-  const needsPropertyConfirmation = myCases.filter(
-    c => c.status === 'draft' || c.status === 'waiting_seller'
-  );
-
   const completed = myCases.filter(c => c.status === 'completed');
   const active = myCases.filter(c => !['completed', 'rejected'].includes(c.status));
 
   return (
     <div className="max-w-2xl mx-auto space-y-8">
-      {/* Greeting */}
       <div>
         <h1 className="text-2xl font-display font-bold text-foreground">
-          Zdravo, {currentUser.name}
+          Hello, {currentUser.name}
         </h1>
         <p className="text-sm text-muted-foreground mt-1">
           {myCases.length === 0
-            ? 'Nemate aktivnih ugovora trenutno.'
-            : `Imate ${active.length} aktivan${active.length !== 1 ? 'ih' : ''} ugovor${active.length !== 1 ? 'a' : ''}.`}
+            ? 'You have no active contracts at the moment.'
+            : `You have ${active.length} active contract${active.length !== 1 ? 's' : ''}.`}
         </p>
       </div>
 
@@ -51,7 +46,7 @@ const SellerDashboard = () => {
         <section className="space-y-3">
           <h2 className="text-sm font-semibold text-foreground uppercase tracking-wider flex items-center gap-2">
             <ShieldAlert className="h-4 w-4 text-destructive" />
-            Saglasnost za prenos prava
+            Transfer Consent Required
           </h2>
           {needsConsent.map(c => (
             <Link key={`consent-${c.id}`} to={`/seller/consent/${c.id}`}>
@@ -61,9 +56,9 @@ const SellerDashboard = () => {
                     <ShieldAlert className="h-5 w-5 text-destructive" />
                   </div>
                   <div className="flex-1 min-w-0">
-                    <p className="text-sm font-medium">Potrebna saglasnost za prenos</p>
+                    <p className="text-sm font-medium">Irrevocable Consent Needed</p>
                     <p className="text-xs text-muted-foreground truncate">
-                      Ugovor {c.contractNumber} zahteva vašu saglasnost za upis u katastar.
+                      Contract {c.contractNumber} contains a Clausula Intabulandi requiring your consent for Land Registry registration.
                     </p>
                   </div>
                   <ArrowRight className="h-4 w-4 text-muted-foreground shrink-0" />
@@ -79,7 +74,7 @@ const SellerDashboard = () => {
         <section className="space-y-3">
           <h2 className="text-sm font-semibold text-foreground uppercase tracking-wider flex items-center gap-2">
             <PenTool className="h-4 w-4 text-warning" />
-            Potrebna akcija
+            Action Required
           </h2>
           {needsMySignature.map(c => (
             <Link key={`sign-${c.id}`} to={`/seller/sign/${c.id}`}>
@@ -89,9 +84,9 @@ const SellerDashboard = () => {
                     <PenTool className="h-5 w-5 text-warning" />
                   </div>
                   <div className="flex-1 min-w-0">
-                    <p className="text-sm font-medium">Potreban potpis</p>
+                    <p className="text-sm font-medium">Signature Needed</p>
                     <p className="text-xs text-muted-foreground truncate">
-                      Ugovor {c.contractNumber} zahteva vaš potpis.
+                      Contract {c.contractNumber} requires your signature.
                     </p>
                   </div>
                   <ArrowRight className="h-4 w-4 text-muted-foreground shrink-0" />
@@ -107,7 +102,7 @@ const SellerDashboard = () => {
         <section className="space-y-3">
           <h2 className="text-sm font-semibold text-foreground uppercase tracking-wider flex items-center gap-2">
             <Clock className="h-4 w-4 text-primary" />
-            Moji predmeti
+            My Properties
           </h2>
           <div className="space-y-2">
             {active.map((c, i) => {
@@ -124,9 +119,9 @@ const SellerDashboard = () => {
                       <CardContent className="p-4 flex items-center justify-between">
                         <div className="space-y-1">
                           <p className="text-sm font-medium">{c.contractNumber}</p>
-                          <p className="text-xs text-muted-foreground">{c.property.address || 'Nema adrese'}</p>
+                          <p className="text-xs text-muted-foreground">{c.property.address || 'No address'}</p>
                           {buyer && (
-                            <p className="text-xs text-muted-foreground">Kupac: {buyer.name}</p>
+                            <p className="text-xs text-muted-foreground">Buyer: {buyer.name}</p>
                           )}
                         </div>
                         <div className="flex items-center gap-3">
@@ -136,7 +131,7 @@ const SellerDashboard = () => {
                           <StatusBadge status={c.status} />
                           {c.additionalConsentRequired && !c.additionalConsentSigned && (
                             <Badge variant="outline" className="text-destructive border-destructive/30 text-xs">
-                              <AlertTriangle className="h-3 w-3 mr-1" />Clausula
+                              <AlertTriangle className="h-3 w-3 mr-1" />Needs Action
                             </Badge>
                           )}
                           <ArrowRight className="h-4 w-4 text-muted-foreground" />
@@ -156,7 +151,7 @@ const SellerDashboard = () => {
         <section className="space-y-3">
           <h2 className="text-sm font-semibold text-foreground uppercase tracking-wider flex items-center gap-2">
             <CheckCircle2 className="h-4 w-4 text-success" />
-            Završeni
+            Completed
           </h2>
           <div className="space-y-2">
             {completed.map(c => (
@@ -165,14 +160,14 @@ const SellerDashboard = () => {
                   <CardContent className="p-4 flex items-center justify-between">
                     <div className="space-y-1">
                       <p className="text-sm font-medium">{c.contractNumber}</p>
-                      <p className="text-xs text-muted-foreground">{c.property.address || 'Nema adrese'}</p>
+                      <p className="text-xs text-muted-foreground">{c.property.address || 'No address'}</p>
                     </div>
                     <div className="flex items-center gap-3">
                       <span className="text-sm text-muted-foreground">
                         {c.price.toLocaleString()} {c.currency}
                       </span>
                       {c.blockchainRecord?.verified && (
-                        <Badge variant="outline" className="text-success border-success/30 text-xs">Verifikovano</Badge>
+                        <Badge variant="outline" className="text-success border-success/30 text-xs">Verified</Badge>
                       )}
                       <StatusBadge status={c.status} />
                     </div>
@@ -188,8 +183,8 @@ const SellerDashboard = () => {
         <Card className="border-dashed">
           <CardContent className="py-12 text-center">
             <FileText className="h-10 w-10 text-muted-foreground/40 mx-auto mb-3" />
-            <p className="text-sm text-muted-foreground">Nemate dodeljene ugovore.</p>
-            <p className="text-xs text-muted-foreground mt-1">Ovde ćete videti vaše ugovore kada ih notar kreira.</p>
+            <p className="text-sm text-muted-foreground">No contracts assigned to you yet.</p>
+            <p className="text-xs text-muted-foreground mt-1">You'll see your contracts here once a notary creates one for you.</p>
           </CardContent>
         </Card>
       )}
