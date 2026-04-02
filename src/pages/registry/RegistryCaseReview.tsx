@@ -31,6 +31,7 @@ const RegistryCaseReview = () => {
   const [actionLoading, setActionLoading] = useState(false);
   const [rejectionReason, setRejectionReason] = useState('');
   const [showRejectForm, setShowRejectForm] = useState(false);
+  const [completedTxHash, setCompletedTxHash] = useState<string | null>(null);
 
   const { execute: registrujNekretninu, loading: solanaLoading, connected: walletConnected } = useRegistrujNekretninu();
   const wallet = useWallet();
