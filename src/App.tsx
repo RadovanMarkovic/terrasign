@@ -81,6 +81,12 @@ const App = () => (
               <Route path="/search" element={<ProtectedLayout roles={['notary', 'registry', 'admin']}><SearchPage /></ProtectedLayout>} />
               <Route path="/blockchain" element={<ProtectedLayout roles={['notary', 'registry', 'admin']}><BlockchainPage /></ProtectedLayout>} />
 
+              {/* Registry routes */}
+              <Route path="/registry/case/:id" element={<ProtectedLayout roles={['registry', 'admin']}><RegistryCaseReview /></ProtectedLayout>} />
+
+              {/* Admin only */}
+              <Route path="/users" element={<ProtectedLayout roles={['admin']}><UsersPage /></ProtectedLayout>} />
+
               {/* Admin only */}
               <Route path="/users" element={<ProtectedLayout roles={['admin']}><UsersPage /></ProtectedLayout>} />
 
