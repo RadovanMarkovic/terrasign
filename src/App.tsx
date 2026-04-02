@@ -28,6 +28,9 @@ import SellerTransferConsent from "@/pages/seller/SellerTransferConsent";
 import SellerSignaturesList from "@/pages/seller/SellerSignaturesList";
 import SellerSign from "@/pages/seller/SellerSign";
 
+// Registry pages
+import RegistryCaseReview from "@/pages/registry/RegistryCaseReview";
+
 const queryClient = new QueryClient();
 
 const AppLayout = ({ children }: { children: React.ReactNode }) => (
@@ -77,6 +80,12 @@ const App = () => (
               <Route path="/cases" element={<ProtectedLayout roles={['notary', 'registry', 'admin']}><CaseList /></ProtectedLayout>} />
               <Route path="/search" element={<ProtectedLayout roles={['notary', 'registry', 'admin']}><SearchPage /></ProtectedLayout>} />
               <Route path="/blockchain" element={<ProtectedLayout roles={['notary', 'registry', 'admin']}><BlockchainPage /></ProtectedLayout>} />
+
+              {/* Registry routes */}
+              <Route path="/registry/case/:id" element={<ProtectedLayout roles={['registry', 'admin']}><RegistryCaseReview /></ProtectedLayout>} />
+
+              {/* Admin only */}
+              <Route path="/users" element={<ProtectedLayout roles={['admin']}><UsersPage /></ProtectedLayout>} />
 
               {/* Admin only */}
               <Route path="/users" element={<ProtectedLayout roles={['admin']}><UsersPage /></ProtectedLayout>} />
