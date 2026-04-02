@@ -311,8 +311,8 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       case_id: caseId,
       transaction_id: txId,
       document_hash: hash,
-      block_number: Math.floor(Math.random() * 1000000) + 18000000,
-      network: 'Ethereum (Simulated)',
+      block_number: null,
+      network: 'Solana Devnet',
       verified: true,
     });
 
