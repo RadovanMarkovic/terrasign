@@ -204,8 +204,8 @@ const CaseDetail = () => {
               </Button>
             )}
             {!c.blockchainRecord && canAdvance && c.status === 'notarized' && (
-              <Button variant="outline" disabled={actionLoading} onClick={() => handleAction(() => generateBlockchainRecord(c.id), 'Blockchain record created!')}>
-                <Link2 className="h-4 w-4 mr-2" />Verify on Blockchain
+              <Button variant="outline" disabled className="opacity-50">
+                <Link2 className="h-4 w-4 mr-2" />Blockchain record created by Registry
               </Button>
             )}
             {canAdvance && nextSteps.map(ns => {
