@@ -15,7 +15,7 @@ interface AppContextType {
   signCase: (caseId: string, participantId: string) => Promise<void>;
   signAdditionalConsent: (caseId: string) => Promise<void>;
   addAuditEntry: (caseId: string, action: string, details: string) => Promise<void>;
-  generateBlockchainRecord: (caseId: string) => Promise<void>;
+  generateBlockchainRecord: (caseId: string, txSignature?: string) => Promise<void>;
   searchCases: (query: string) => ContractCase[];
   refetchCases: () => void;
 }
