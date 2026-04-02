@@ -11,8 +11,6 @@ interface RegistrationParams {
   prodavacPubkey?: string;
 }
 
-const DUMMY_SELLER_PUBKEY = '11111111111111111111111111111111';
-
 export function useRegistrujNekretninu() {
   const { connection } = useConnection();
   const wallet = useWallet();
@@ -23,21 +21,17 @@ export function useRegistrujNekretninu() {
       throw new Error('Wallet not connected. Please connect your Phantom wallet first.');
     }
 
-    if (!params.brojParcele || params.brojParcele.trim() === '') {
-      throw new Error('Parcel number (brojParcele) is required and cannot be empty.');
-    }
-
-    if (!params.adresaNekretnine || params.adresaNekretnine.trim() === '') {
-      throw new Error('Property address (adresaNekretnine) is required and cannot be empty.');
-    }
-
+    // Strict string sanitization — no BN, no numbers
     const parcelNumber = String(params.brojParcele || '').trim();
     const cena = String(params.cena ?? '');
     const address = String(params.adresaNekretnine || '').trim();
 
     if (!parcelNumber) {
-      console.error('PDA Error: brojParcele is missing!');
       throw new Error('Cannot derive PDA: parcel number is empty.');
+    }
+
+    if (!address) {
+      throw new Error('Property address (adresaNekretnine) is required.');
     }
 
     setLoading(true);
@@ -52,10 +46,16 @@ export function useRegistrujNekretninu() {
       // @ts-ignore - Anchor version typing mismatch
       const program = new Program(TERRA_SIGN_IDL as unknown as Idl, programId, provider);
 
-      // Use the connected wallet as prodavac to avoid invalid pubkey errors
+      // Use connected wallet as prodavac fallback
       const prodavacKey = params.prodavacPubkey
         ? new PublicKey(params.prodavacPubkey)
         : wallet.publicKey!;
+
+      // PDA derivation using seeds: ["nekretnina", parcel_number]
+      const [nekretninaPda] = PublicKey.findProgramAddressSync(
+        [Buffer.from('nekretnina'), Buffer.from(parcelNumber)],
+        programId
+      );
 
       console.log('[Solana] PDA seeds:', {
         seed0: 'nekretnina',
@@ -63,19 +63,15 @@ export function useRegistrujNekretninu() {
         prodavac: prodavacKey.toBase58(),
       });
 
-      const [nekretninaPda] = PublicKey.findProgramAddressSync(
-        [Buffer.from('nekretnina'), Buffer.from(parcelNumber)],
-        programId
-      );
-
       console.log('Blockchain Payload:', {
-        parcel_number: parcelNumber,
+        broj_parcele: parcelNumber,
         cena,
-        address,
+        adresa_nekretnine: address,
         nekretninaPda: nekretninaPda.toBase58(),
         programId: programId.toBase58(),
       });
 
+      // Call with snake_case account keys matching IDL exactly
       const tx = await program.methods
         .registrujNekretninu(
           parcelNumber,
@@ -85,8 +81,8 @@ export function useRegistrujNekretninu() {
         .accounts({
           nekretnina: nekretninaPda,
           prodavac: prodavacKey,
-          ovlascenoLice: wallet.publicKey,
-          systemProgram: SystemProgram.programId,
+          ovlasceno_lice: wallet.publicKey,
+          system_program: SystemProgram.programId,
         })
         .rpc();
 
@@ -112,4 +108,3 @@ export function useRegistrujNekretninu() {
     publicKey: wallet.publicKey,
   };
 }
-
