@@ -356,6 +356,14 @@ export type Database = {
         }
         Returns: boolean
       }
+      is_case_notary: {
+        Args: { _case_id: string; _user_id: string }
+        Returns: boolean
+      }
+      is_case_participant: {
+        Args: { _case_id: string; _user_id: string }
+        Returns: boolean
+      }
       set_initial_role: {
         Args: { _role: Database["public"]["Enums"]["app_role"] }
         Returns: undefined
