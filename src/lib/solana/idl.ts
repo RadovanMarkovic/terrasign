@@ -1,0 +1,38 @@
+export const TERRA_SIGN_IDL = {
+  version: "0.1.0",
+  name: "terra_sign",
+  instructions: [
+    {
+      name: "registrujNekretninu",
+      accounts: [
+        { name: "nekretnina", isMut: true, isSigner: false },
+        { name: "prodavac", isMut: false, isSigner: false },
+        { name: "ovlascenoLice", isMut: true, isSigner: true },
+        { name: "systemProgram", isMut: false, isSigner: false },
+      ],
+      args: [
+        { name: "brojParcele", type: "string" },
+        { name: "cena", type: "u64" },
+        { name: "adresaNekretnine", type: "string" },
+      ],
+    },
+  ],
+  accounts: [
+    {
+      name: "PodaciONekretnini",
+      type: {
+        kind: "struct",
+        fields: [
+          { name: "prodavac", type: "publicKey" },
+          { name: "brojParcele", type: "string" },
+          { name: "cena", type: "u64" },
+          { name: "adresaNekretnine", type: "string" },
+          { name: "vremeRegistracije", type: "i64" },
+          { name: "status", type: "string" },
+        ],
+      },
+    },
+  ],
+} as const;
+
+export const PROGRAM_ID = "HfDBi9baSy5kAHVoFUXCBrvkHH6WrFaExx2HALwrTqDp";
