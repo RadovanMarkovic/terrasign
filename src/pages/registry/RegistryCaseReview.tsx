@@ -304,7 +304,7 @@ const RegistryCaseReview = () => {
                   className="bg-success hover:bg-success/90 text-success-foreground"
                 >
                   {solanaLoading ? <Loader2 className="h-4 w-4 mr-2 animate-spin" /> : <CheckCircle2 className="h-4 w-4 mr-2" />}
-                  Registration Completed
+                  {!walletConnected ? 'Connect Wallet to Finalize' : 'Confirm & Write to Blockchain'}
                 </Button>
                 <Button
                   variant="outline"
