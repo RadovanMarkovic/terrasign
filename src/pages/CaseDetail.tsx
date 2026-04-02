@@ -116,8 +116,15 @@ const CaseDetail = () => {
   const canAdvance = role === 'notary' || role === 'registry' || role === 'admin';
   const nextSteps = STATUS_FLOW[c.status] || [];
   const allSigned = c.participants.every(p => p.signed);
-  const myParticipant = c.participants.find(p => p.email === currentUser.email);
+  const myParticipant = c.participants.find(p => p.email === currentUser.email || p.userId === currentUser.id);
   const canSign = myParticipant && !myParticipant.signed;
+
+  // Debug logging for participant matching
+  console.log('[CaseDetail] Current User ID:', currentUser.id);
+  console.log('[CaseDetail] Current User Email:', currentUser.email);
+  console.log('[CaseDetail] Case Participant IDs:', c.participants.map(p => ({ name: p.name, email: p.email, id: p.id })));
+  console.log('[CaseDetail] My Participant:', myParticipant ? { id: myParticipant.id, role: myParticipant.role, signed: myParticipant.signed } : 'NOT FOUND');
+  console.log('[CaseDetail] Is Sign Button Visible:', !!canSign);
   const isSellerUser = myParticipant?.role === 'seller';
   const needsAdditionalConsent = c.additionalConsentRequired && !c.additionalConsentSigned;
   const canSignConsent = isSellerUser && needsAdditionalConsent;

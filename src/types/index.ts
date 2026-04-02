@@ -53,6 +53,7 @@ export interface Participant {
   name: string;
   email: string;
   role: 'buyer' | 'seller';
+  userId?: string;
   idNumber?: string;
   address?: string;
   signed: boolean;

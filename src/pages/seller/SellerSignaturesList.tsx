@@ -12,7 +12,7 @@ const SellerSignaturesList = () => {
   }
 
   const myCases = cases.filter(c =>
-    c.participants.some(p => p.email === currentUser.email && p.role === 'seller')
+    c.participants.some(p => (p.email === currentUser.email || p.userId === currentUser.id) && p.role === 'seller')
   );
 
   return (
@@ -32,7 +32,7 @@ const SellerSignaturesList = () => {
       ) : (
         <div className="space-y-2">
           {myCases.map(c => {
-            const me = c.participants.find(p => p.email === currentUser.email && p.role === 'seller');
+            const me = c.participants.find(p => (p.email === currentUser.email || p.userId === currentUser.id) && p.role === 'seller');
             const signed = me?.signed;
 
             return (

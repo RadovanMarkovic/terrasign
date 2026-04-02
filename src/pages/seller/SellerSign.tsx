@@ -24,7 +24,13 @@ const SellerSign = () => {
   const c = getCaseById(id!);
   if (!c) return <div className="p-8 text-center text-muted-foreground">Case not found.</div>;
 
-  const myParticipant = c.participants.find(p => p.email === currentUser.email && p.role === 'seller');
+  const myParticipant = c.participants.find(p => (p.email === currentUser.email || p.userId === currentUser.id) && p.role === 'seller');
+
+  // Debug logging
+  console.log('[SellerSign] Current User ID:', currentUser.id);
+  console.log('[SellerSign] Current User Email:', currentUser.email);
+  console.log('[SellerSign] Participants:', c.participants.map(p => ({ name: p.name, email: p.email, role: p.role })));
+  console.log('[SellerSign] My Participant:', myParticipant);
   const needsConsent = c.additionalConsentRequired && !c.additionalConsentSigned;
   const alreadySigned = myParticipant?.signed;
 

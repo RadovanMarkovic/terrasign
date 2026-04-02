@@ -12,7 +12,7 @@ const SellerConsentsList = () => {
   }
 
   const myCases = cases.filter(c =>
-    c.participants.some(p => p.email === currentUser.email && p.role === 'seller')
+    c.participants.some(p => (p.email === currentUser.email || p.userId === currentUser.id) && p.role === 'seller')
   );
 
   return (

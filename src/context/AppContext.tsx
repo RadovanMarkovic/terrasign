@@ -79,6 +79,7 @@ function transformCase(
       name: p.name,
       email: p.email || '',
       role: p.participant_role as 'buyer' | 'seller',
+      userId: p.user_id || undefined,
       idNumber: p.id_number,
       address: p.address,
       signed: p.signed,
