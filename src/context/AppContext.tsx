@@ -298,14 +298,16 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     await queryClient.invalidateQueries({ queryKey: ['cases'] });
   }, [currentUser, queryClient]);
 
-  const generateBlockchainRecord = useCallback(async (caseId: string) => {
+  const generateBlockchainRecord = useCallback(async (caseId: string, txSignature?: string) => {
     const c = cases.find(c => c.id === caseId);
     if (!c) return;
 
-    const now = new Date().toISOString();
     const docContent = JSON.stringify({ id: c.id, contractNumber: c.contractNumber, price: c.price, property: c.property, participants: c.participants });
     const hash = SHA256(docContent).toString();
-    const txId = '0x' + SHA256(`tx-${caseId}-${now}`).toString().substring(0, 40);
+
+    // Use the real Solana tx signature if provided, otherwise throw
+    const txId = txSignature;
+    if (!txId) throw new Error('A real Solana transaction signature is required.');
 
     await supabase.from('blockchain_records').insert({
       case_id: caseId,
@@ -321,7 +323,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       user_id: currentUser.id,
       user_name: currentUser.name,
       action: 'Blockchain Verified',
-      details: `Document hash recorded on blockchain: ${hash.substring(0, 16)}...`,
+      details: `Property registered on Solana Devnet. Tx: ${txId}`,
     });
 
     await queryClient.invalidateQueries({ queryKey: ['cases'] });
