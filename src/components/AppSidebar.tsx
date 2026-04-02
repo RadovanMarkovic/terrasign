@@ -3,7 +3,7 @@ import { useApp } from '@/context/AppContext';
 import { useAuth } from '@/hooks/useAuth';
 import {
   LayoutDashboard, FolderPlus, Search, Link2, Users,
-  FileText, ChevronLeft, ChevronRight, LogOut,
+  FileText, ChevronLeft, ChevronRight, LogOut, MapPin, PenTool, ShieldAlert, Eye,
 } from 'lucide-react';
 import { useState } from 'react';
 import { cn } from '@/lib/utils';
@@ -17,7 +17,11 @@ const AppSidebar = () => {
   const role = currentUser.role;
 
   const links = [
-    { to: '/', label: 'Dashboard', icon: LayoutDashboard, roles: ['buyer', 'seller', 'notary', 'registry', 'admin'] },
+    { to: '/', label: role === 'seller' ? 'Moji predmeti' : 'Dashboard', icon: LayoutDashboard, roles: ['buyer', 'seller', 'notary', 'registry', 'admin'] },
+    { to: '/seller/contracts', label: 'Pregled ugovora', icon: Eye, roles: ['seller'] },
+    { to: '/seller/properties', label: 'Potvrda podataka', icon: MapPin, roles: ['seller'] },
+    { to: '/seller/consents', label: 'Saglasnost', icon: ShieldAlert, roles: ['seller'] },
+    { to: '/seller/signatures', label: 'Potpis', icon: PenTool, roles: ['seller'] },
     { to: '/cases/new', label: 'New Case', icon: FolderPlus, roles: ['notary'] },
     { to: '/cases', label: 'All Cases', icon: FileText, roles: ['notary', 'registry', 'admin'] },
     { to: '/search', label: 'Search', icon: Search, roles: ['notary', 'registry', 'admin'] },
