@@ -1,12 +1,12 @@
 import { useCallback, useState } from 'react';
 import { useConnection, useWallet } from '@solana/wallet-adapter-react';
 import { PublicKey, SystemProgram } from '@solana/web3.js';
-import { Program, AnchorProvider, BN, Idl } from '@coral-xyz/anchor';
+import { Program, AnchorProvider, Idl } from '@coral-xyz/anchor';
 import { TERRA_SIGN_IDL, PROGRAM_ID } from './idl';
 
 interface RegistrationParams {
   brojParcele: string;
-  cena: number;
+  cena: number | string;
   adresaNekretnine: string;
   prodavacPubkey?: string;
 }
@@ -27,8 +27,8 @@ export function useRegistrujNekretninu() {
       throw new Error('Parcel number (brojParcele) is required and cannot be empty.');
     }
 
-    if (params.cena === undefined || params.cena === null || Number.isNaN(Number(params.cena))) {
-      throw new Error('Price (cena) is required and must be a valid number.');
+    if (params.cena === undefined || params.cena === null) {
+      throw new Error('Price (cena) is required.');
     }
 
     if (!params.adresaNekretnine || params.adresaNekretnine.trim() === '') {
@@ -36,7 +36,7 @@ export function useRegistrujNekretninu() {
     }
 
     const parcelNumber = params.brojParcele.trim();
-    const priceValue = Math.round(Number(params.cena));
+    const priceString = String(params.cena);
     const address = params.adresaNekretnine.trim();
 
     setLoading(true);
@@ -59,7 +59,7 @@ export function useRegistrujNekretninu() {
 
       console.log('Blockchain Payload:', {
         parcel_number: parcelNumber,
-        priceValue,
+        price: priceString,
         address,
         nekretninaPda: nekretninaPda.toBase58(),
         programId: programId.toBase58(),
@@ -68,7 +68,7 @@ export function useRegistrujNekretninu() {
       const tx = await program.methods
         .registrujNekretninu(
           parcelNumber,
-          new BN(String(priceValue)),
+          priceString,
           address
         )
         .accounts({
