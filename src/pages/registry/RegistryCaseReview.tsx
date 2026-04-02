@@ -35,11 +35,11 @@ const RegistryCaseReview = () => {
   const c = getCaseById(id!);
   const parcelNumber = c?.property?.parcelNumber?.trim() || '';
   const address = c?.property?.address?.trim() || '';
-  const priceValue = c?.price || 0;
-  const hasBlockchainPayload = Boolean(parcelNumber && address && priceValue > 0);
+  const priceValue = c?.price != null ? String(c.price) : '';
+  const hasBlockchainPayload = Boolean(parcelNumber && address);
   const blockchainPayload = {
     parcel_number: parcelNumber,
-    priceValue,
+    cena: priceValue,
     address,
   };
 
