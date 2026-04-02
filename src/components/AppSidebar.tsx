@@ -3,7 +3,7 @@ import { useApp } from '@/context/AppContext';
 import { useAuth } from '@/hooks/useAuth';
 import {
   LayoutDashboard, FolderPlus, Search, Link2, Users,
-  FileText, ChevronLeft, ChevronRight, LogOut,
+  FileText, ChevronLeft, ChevronRight, LogOut, MapPin, PenTool, ShieldAlert, Eye,
 } from 'lucide-react';
 import { useState } from 'react';
 import { cn } from '@/lib/utils';
