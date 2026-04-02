@@ -12,7 +12,7 @@ export const TERRA_SIGN_IDL = {
       ],
       args: [
         { name: "brojParcele", type: "string" },
-        { name: "cena", type: "u64" },
+        { name: "cena", type: "string" },
         { name: "adresaNekretnine", type: "string" },
       ],
     },
@@ -25,7 +25,7 @@ export const TERRA_SIGN_IDL = {
         fields: [
           { name: "prodavac", type: "publicKey" },
           { name: "brojParcele", type: "string" },
-          { name: "cena", type: "u64" },
+          { name: "cena", type: "string" },
           { name: "adresaNekretnine", type: "string" },
           { name: "vremeRegistracije", type: "i64" },
           { name: "status", type: "string" },
