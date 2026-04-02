@@ -13,11 +13,11 @@ const SellerDashboard = () => {
   const { currentUser, cases } = useApp();
 
   const myCases = cases.filter(c =>
-    c.participants.some(p => p.email === currentUser.email && p.role === 'seller')
+    c.participants.some(p => (p.email === currentUser.email || p.userId === currentUser.id) && p.role === 'seller')
   );
 
   const needsMySignature = myCases.filter(c => {
-    const me = c.participants.find(p => p.email === currentUser.email);
+    const me = c.participants.find(p => p.email === currentUser.email || p.userId === currentUser.id);
     return me && !me.signed;
   });
 

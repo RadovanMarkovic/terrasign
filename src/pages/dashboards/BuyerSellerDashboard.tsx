@@ -14,11 +14,11 @@ const BuyerSellerDashboard = () => {
   const role = currentUser.role as 'buyer' | 'seller';
 
   const myCases = cases.filter(c =>
-    c.participants.some(p => p.email === currentUser.email)
+    c.participants.some(p => p.email === currentUser.email || p.userId === currentUser.id)
   );
 
   const needsMySignature = myCases.filter(c => {
-    const me = c.participants.find(p => p.email === currentUser.email);
+    const me = c.participants.find(p => p.email === currentUser.email || p.userId === currentUser.id);
     return me && !me.signed;
   });
 
