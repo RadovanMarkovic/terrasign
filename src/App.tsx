@@ -95,6 +95,7 @@ const App = () => (
               <Route path="*" element={<NotFound />} />
             </Routes>
           </BrowserRouter>
+          </SolanaProviders>
         </AppProvider>
       </AuthProvider>
     </TooltipProvider>
