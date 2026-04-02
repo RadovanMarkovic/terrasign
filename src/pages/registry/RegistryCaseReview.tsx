@@ -60,7 +60,7 @@ const RegistryCaseReview = () => {
         }
 
         if (!hasBlockchainPayload) {
-          toast.error('Case data is incomplete. Parcel number, price, and address are required before writing to blockchain.');
+          toast.error('Case data is incomplete. Parcel number and address are required before writing to blockchain.');
           setActionLoading(false);
           return;
         }
@@ -69,7 +69,7 @@ const RegistryCaseReview = () => {
 
         const txHash = await registrujNekretninu({
           brojParcele: blockchainPayload.parcel_number,
-          cena: blockchainPayload.priceValue,
+          cena: blockchainPayload.cena,
           adresaNekretnine: blockchainPayload.address,
         });
 
