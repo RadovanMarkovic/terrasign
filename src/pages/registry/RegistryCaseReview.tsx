@@ -35,11 +35,11 @@ const RegistryCaseReview = () => {
   const c = getCaseById(id!);
   const parcelNumber = c?.property?.parcelNumber?.trim() || '';
   const address = c?.property?.address?.trim() || '';
-  const priceValue = c?.price || 0;
-  const hasBlockchainPayload = Boolean(parcelNumber && address && priceValue > 0);
+  const priceValue = c?.price != null ? String(c.price) : '';
+  const hasBlockchainPayload = Boolean(parcelNumber && address);
   const blockchainPayload = {
     parcel_number: parcelNumber,
-    priceValue,
+    cena: priceValue,
     address,
   };
 
@@ -60,7 +60,7 @@ const RegistryCaseReview = () => {
         }
 
         if (!hasBlockchainPayload) {
-          toast.error('Case data is incomplete. Parcel number, price, and address are required before writing to blockchain.');
+          toast.error('Case data is incomplete. Parcel number and address are required before writing to blockchain.');
           setActionLoading(false);
           return;
         }
@@ -69,7 +69,7 @@ const RegistryCaseReview = () => {
 
         const txHash = await registrujNekretninu({
           brojParcele: blockchainPayload.parcel_number,
-          cena: blockchainPayload.priceValue,
+          cena: blockchainPayload.cena,
           adresaNekretnine: blockchainPayload.address,
         });
 

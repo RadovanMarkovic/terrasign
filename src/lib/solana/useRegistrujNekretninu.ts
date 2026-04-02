@@ -6,7 +6,7 @@ import { TERRA_SIGN_IDL, PROGRAM_ID } from './idl';
 
 interface RegistrationParams {
   brojParcele: string;
-  cena: number | string;
+  cena?: string;
   adresaNekretnine: string;
   prodavacPubkey?: string;
 }
@@ -27,16 +27,12 @@ export function useRegistrujNekretninu() {
       throw new Error('Parcel number (brojParcele) is required and cannot be empty.');
     }
 
-    if (params.cena === undefined || params.cena === null) {
-      throw new Error('Price (cena) is required.');
-    }
-
     if (!params.adresaNekretnine || params.adresaNekretnine.trim() === '') {
       throw new Error('Property address (adresaNekretnine) is required and cannot be empty.');
     }
 
     const parcelNumber = params.brojParcele.trim();
-    const priceString = String(params.cena);
+    const cena = params.cena ?? '';
     const address = params.adresaNekretnine.trim();
 
     setLoading(true);
@@ -59,7 +55,7 @@ export function useRegistrujNekretninu() {
 
       console.log('Blockchain Payload:', {
         parcel_number: parcelNumber,
-        price: priceString,
+        cena,
         address,
         nekretninaPda: nekretninaPda.toBase58(),
         programId: programId.toBase58(),
@@ -68,7 +64,7 @@ export function useRegistrujNekretninu() {
       const tx = await program.methods
         .registrujNekretninu(
           parcelNumber,
-          priceString,
+          cena,
           address
         )
         .accounts({
