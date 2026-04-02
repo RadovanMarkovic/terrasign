@@ -24,7 +24,7 @@ const SellerSign = () => {
   const c = getCaseById(id!);
   if (!c) return <div className="p-8 text-center text-muted-foreground">Case not found.</div>;
 
-  const myParticipant = c.participants.find(p => (p.email === currentUser.email || (p as any).userId === currentUser.id) && p.role === 'seller');
+  const myParticipant = c.participants.find(p => (p.email === currentUser.email || p.userId === currentUser.id) && p.role === 'seller');
 
   // Debug logging
   console.log('[SellerSign] Current User ID:', currentUser.id);

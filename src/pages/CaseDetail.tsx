@@ -116,7 +116,7 @@ const CaseDetail = () => {
   const canAdvance = role === 'notary' || role === 'registry' || role === 'admin';
   const nextSteps = STATUS_FLOW[c.status] || [];
   const allSigned = c.participants.every(p => p.signed);
-  const myParticipant = c.participants.find(p => p.email === currentUser.email || (p as any).userId === currentUser.id);
+  const myParticipant = c.participants.find(p => p.email === currentUser.email || p.userId === currentUser.id);
   const canSign = myParticipant && !myParticipant.signed;
 
   // Debug logging for participant matching
