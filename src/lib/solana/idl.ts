@@ -7,7 +7,7 @@ export const TERRA_SIGN_IDL = {
       accounts: [
         { name: "nekretnina", isMut: true, isSigner: false },
         { name: "prodavac", isMut: false, isSigner: false },
-        { name: "ovlascenoLice", isMut: true, isSigner: true },
+        { name: "ovlasceno_lice", isMut: true, isSigner: true },
         { name: "systemProgram", isMut: false, isSigner: false },
       ],
       args: [
