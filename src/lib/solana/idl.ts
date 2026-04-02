@@ -24,7 +24,7 @@ export const TERRA_SIGN_IDL = {
         kind: "struct",
         fields: [
           { name: "prodavac", type: "publicKey" },
-          { name: "brojParcele", type: "string" },
+          { name: "broj_parcele", type: "string" },
           { name: "cena", type: "string" },
           { name: "adresaNekretnine", type: "string" },
           { name: "vremeRegistracije", type: "i64" },
