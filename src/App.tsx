@@ -5,6 +5,7 @@ import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { AuthProvider } from "@/hooks/useAuth";
 import { AppProvider } from "@/context/AppContext";
+import { SolanaProviders } from "@/lib/solana/WalletProvider";
 import ProtectedRoute from "@/components/ProtectedRoute";
 import AppSidebar from "@/components/AppSidebar";
 import Dashboard from "@/pages/Dashboard";
@@ -51,8 +52,9 @@ const App = () => (
     <TooltipProvider>
       <AuthProvider>
         <AppProvider>
-          <Toaster />
-          <Sonner />
+          <SolanaProviders>
+            <Toaster />
+            <Sonner />
           <BrowserRouter>
             <Routes>
               {/* Public routes */}
@@ -93,6 +95,7 @@ const App = () => (
               <Route path="*" element={<NotFound />} />
             </Routes>
           </BrowserRouter>
+          </SolanaProviders>
         </AppProvider>
       </AuthProvider>
     </TooltipProvider>

@@ -7,24 +7,30 @@ import { Badge } from '@/components/ui/badge';
 import { Textarea } from '@/components/ui/textarea';
 import {
   Shield, User, MapPin, FileText, CheckCircle2, XCircle,
-  ArrowRight, Loader2, Clock, AlertTriangle, Link2,
+  ArrowRight, Loader2, Clock, AlertTriangle, ExternalLink, Wallet,
 } from 'lucide-react';
-import { CaseStatus } from '@/types';
 import { motion } from 'framer-motion';
 import { useState } from 'react';
 import { toast } from 'sonner';
+import { useRegistrujNekretninu } from '@/lib/solana/useRegistrujNekretninu';
+import { useWallet } from '@solana/wallet-adapter-react';
+import { WalletMultiButton } from '@solana/wallet-adapter-react-ui';
+import { supabase } from '@/integrations/supabase/client';
 
 const RegistryCaseReview = () => {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
   const {
     getCaseById, currentUser, updateCaseStatus,
-    generateBlockchainRecord, addAuditEntry, casesLoading,
+    addAuditEntry, casesLoading, refetchCases,
   } = useApp();
 
   const [actionLoading, setActionLoading] = useState(false);
   const [rejectionReason, setRejectionReason] = useState('');
   const [showRejectForm, setShowRejectForm] = useState(false);
+
+  const { execute: registrujNekretninu, loading: solanaLoading, connected: walletConnected } = useRegistrujNekretninu();
+  const wallet = useWallet();
 
   const c = getCaseById(id!);
 
@@ -38,11 +44,33 @@ const RegistryCaseReview = () => {
     setActionLoading(true);
     try {
       if (decision === 'completed') {
-        // Generate blockchain record for final title deed
-        await generateBlockchainRecord(c.id);
+        if (!walletConnected) {
+          toast.error('Please connect your Solana wallet first.');
+          setActionLoading(false);
+          return;
+        }
+
+        // Execute on-chain transaction
+        const txHash = await registrujNekretninu({
+          brojParcele: c.property.parcelNumber || 'unknown',
+          cena: Math.round(c.price),
+          adresaNekretnine: c.property.address || 'unknown',
+        });
+
+        // Save blockchain record to DB
+        await supabase.from('blockchain_records').insert({
+          case_id: c.id,
+          transaction_id: txHash,
+          document_hash: txHash, // tx signature as proof
+          network: 'Solana Devnet',
+          verified: true,
+          block_number: null,
+        });
+
         await updateCaseStatus(c.id, 'completed');
-        await addAuditEntry(c.id, 'Registration Completed', 'Registry Officer completed ownership registration. Blockchain transaction hash generated for title deed.');
-        toast.success('Registration completed successfully. Blockchain record created.');
+        await addAuditEntry(c.id, 'Registration Completed (On-Chain)', `Property registered on Solana Devnet. Tx: ${txHash}`);
+        await refetchCases();
+        toast.success('Registration completed! On-chain transaction confirmed.');
       } else if (decision === 'rejected') {
         if (!rejectionReason.trim()) {
           toast.error('Please provide a reason for rejection.');
@@ -112,22 +140,24 @@ const RegistryCaseReview = () => {
                 </div>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-sm">
                   <div>
-                    <p className="text-xs text-muted-foreground">SHA-256 Document Hash</p>
-                    <p className="font-mono text-xs break-all mt-0.5">{c.blockchainRecord.hash}</p>
-                  </div>
-                  <div>
-                    <p className="text-xs text-muted-foreground">Transaction ID</p>
+                    <p className="text-xs text-muted-foreground">Transaction Hash</p>
                     <p className="font-mono text-xs break-all mt-0.5">{c.blockchainRecord.transactionId}</p>
-                  </div>
-                  <div>
-                    <p className="text-xs text-muted-foreground">Block Number</p>
-                    <p className="font-mono text-xs mt-0.5">{c.blockchainRecord.blockNumber}</p>
                   </div>
                   <div>
                     <p className="text-xs text-muted-foreground">Network</p>
                     <p className="text-xs mt-0.5">{c.blockchainRecord.network}</p>
                   </div>
                 </div>
+                {c.blockchainRecord.network?.includes('Solana') && (
+                  <a
+                    href={`https://solscan.io/tx/${c.blockchainRecord.transactionId}?cluster=devnet`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1.5 text-xs text-primary hover:underline mt-1"
+                  >
+                    <ExternalLink className="h-3 w-3" />View on Solscan
+                  </a>
+                )}
               </div>
             ) : (
               <div className="flex items-center gap-3 py-2">
@@ -231,8 +261,28 @@ const RegistryCaseReview = () => {
               </CardTitle>
             </CardHeader>
             <CardContent className="space-y-4">
+              {/* Wallet connection status */}
+              <div className="flex items-center gap-3 p-3 rounded-lg bg-muted/50 border">
+                <Wallet className="h-5 w-5 text-primary" />
+                <div className="flex-1">
+                  <p className="text-sm font-medium">Solana Wallet</p>
+                  <p className="text-xs text-muted-foreground">
+                    {walletConnected
+                      ? `Connected: ${wallet.publicKey?.toBase58().slice(0, 8)}...${wallet.publicKey?.toBase58().slice(-4)}`
+                      : 'Connect your wallet to register on-chain'}
+                  </p>
+                </div>
+                <WalletMultiButton style={{
+                  backgroundColor: 'hsl(var(--primary))',
+                  borderRadius: '0.5rem',
+                  fontSize: '0.75rem',
+                  height: '2rem',
+                  padding: '0 1rem',
+                }} />
+              </div>
+
               <p className="text-sm text-muted-foreground">
-                Review the case details above and make a final decision on the property registration.
+                Review the case details above and make a final decision. "Registration Completed" will execute an on-chain Solana transaction.
               </p>
 
               {showRejectForm && (
@@ -249,11 +299,11 @@ const RegistryCaseReview = () => {
 
               <div className="flex flex-wrap gap-3">
                 <Button
-                  disabled={actionLoading}
+                  disabled={actionLoading || solanaLoading || !walletConnected}
                   onClick={() => handleDecision('completed')}
                   className="bg-success hover:bg-success/90 text-success-foreground"
                 >
-                  <CheckCircle2 className="h-4 w-4 mr-2" />
+                  {solanaLoading ? <Loader2 className="h-4 w-4 mr-2 animate-spin" /> : <CheckCircle2 className="h-4 w-4 mr-2" />}
                   Registration Completed
                 </Button>
                 <Button
