@@ -11,9 +11,9 @@ export const TERRA_SIGN_IDL = {
         { name: "systemProgram", isMut: false, isSigner: false },
       ],
       args: [
-        { name: "brojParcele", type: "string" },
+        { name: "broj_parcele", type: "string" },
         { name: "cena", type: "string" },
-        { name: "adresaNekretnine", type: "string" },
+        { name: "adresa_nekretnine", type: "string" },
       ],
     },
   ],
