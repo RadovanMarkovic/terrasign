@@ -78,12 +78,12 @@ export const MOCK_CASES: ContractCase[] = [
     additionalConsentRequired: false,
     additionalConsentSigned: false,
     blockchainRecord: {
-      transactionId: '0x7a8b9c0d1e2f3a4b5c6d7e8f9a0b1c2d3e4f5a6b',
+      transactionId: '5k7QfZ1JbGfBpXmNQYptNKrVxKLmjfvCpRYMfHxLVX3yQ8TknGz1DhSjE',
       hash: 'e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855',
       timestamp: '2024-12-10T16:05:00Z',
-      blockNumber: 18945672,
+      blockNumber: null,
       verified: true,
-      network: 'Ethereum (Simulated)',
+      network: 'Solana Devnet',
     },
   },
   {
