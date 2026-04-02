@@ -16,6 +16,9 @@ import { useRegistrujNekretninu } from '@/lib/solana/useRegistrujNekretninu';
 import { useWallet } from '@solana/wallet-adapter-react';
 import { WalletMultiButton } from '@solana/wallet-adapter-react-ui';
 import { supabase } from '@/integrations/supabase/client';
+import {
+  Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter,
+} from '@/components/ui/dialog';
 
 const RegistryCaseReview = () => {
   const { id } = useParams<{ id: string }>();
@@ -28,6 +31,7 @@ const RegistryCaseReview = () => {
   const [actionLoading, setActionLoading] = useState(false);
   const [rejectionReason, setRejectionReason] = useState('');
   const [showRejectForm, setShowRejectForm] = useState(false);
+  const [completedTxHash, setCompletedTxHash] = useState<string | null>(null);
 
   const { execute: registrujNekretninu, loading: solanaLoading, connected: walletConnected } = useRegistrujNekretninu();
   const wallet = useWallet();
@@ -85,6 +89,7 @@ const RegistryCaseReview = () => {
         await updateCaseStatus(c.id, 'completed');
         await addAuditEntry(c.id, 'Registration Completed (On-Chain)', `Property registered on Solana Devnet. Tx: ${txHash}`);
         await refetchCases();
+        setCompletedTxHash(txHash);
         toast.success('Registration completed! On-chain transaction confirmed.');
       } else if (decision === 'rejected') {
         if (!rejectionReason.trim()) {
@@ -96,7 +101,7 @@ const RegistryCaseReview = () => {
         await addAuditEntry(c.id, 'Registration Rejected', `Reason: ${rejectionReason}`);
         toast.success('Case has been rejected.');
       }
-      navigate('/');
+      if (!completedTxHash) navigate('/');
     } catch (err: any) {
       toast.error(err.message || 'Action failed');
     } finally {
@@ -398,6 +403,40 @@ const RegistryCaseReview = () => {
           </CardContent>
         </Card>
       )}
+
+      {/* Blockchain Confirmation Dialog */}
+      <Dialog open={!!completedTxHash} onOpenChange={(open) => { if (!open) { setCompletedTxHash(null); navigate('/'); } }}>
+        <DialogContent className="sm:max-w-md">
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2 text-success">
+              <CheckCircle2 className="h-5 w-5" />
+              Contract Recorded on Blockchain
+            </DialogTitle>
+            <DialogDescription>
+              The property has been successfully registered on Solana Devnet. The contract is now complete.
+            </DialogDescription>
+          </DialogHeader>
+          <div className="space-y-3 py-2">
+            <div>
+              <p className="text-xs text-muted-foreground mb-1">Transaction Hash</p>
+              <p className="font-mono text-xs break-all bg-muted/50 p-2 rounded">{completedTxHash}</p>
+            </div>
+            <a
+              href={`https://solscan.io/tx/${completedTxHash}?cluster=devnet`}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1.5 text-sm text-primary hover:underline"
+            >
+              <ExternalLink className="h-3.5 w-3.5" />View on Solscan
+            </a>
+          </div>
+          <DialogFooter>
+            <Button onClick={() => { setCompletedTxHash(null); navigate('/'); }}>
+              Close
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 };

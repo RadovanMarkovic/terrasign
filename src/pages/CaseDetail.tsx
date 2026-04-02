@@ -114,7 +114,12 @@ const CaseDetail = () => {
 
   const role = currentUser.role;
   const canAdvance = role === 'notary' || role === 'registry' || role === 'admin';
-  const nextSteps = STATUS_FLOW[c.status] || [];
+  // Notary can advance up to 'submitted_registry' but cannot complete or reject
+  const allNextSteps = STATUS_FLOW[c.status] || [];
+  const nextSteps = allNextSteps.filter(ns => {
+    if ((ns.next === 'completed' || ns.next === 'rejected') && role === 'notary') return false;
+    return true;
+  });
   const allSigned = c.participants.every(p => p.signed);
   const myParticipant = c.participants.find(p => p.email === currentUser.email || p.userId === currentUser.id);
   const canSign = myParticipant && !myParticipant.signed;
