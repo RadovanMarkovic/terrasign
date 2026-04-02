@@ -52,8 +52,9 @@ const App = () => (
     <TooltipProvider>
       <AuthProvider>
         <AppProvider>
-          <Toaster />
-          <Sonner />
+          <SolanaProviders>
+            <Toaster />
+            <Sonner />
           <BrowserRouter>
             <Routes>
               {/* Public routes */}
