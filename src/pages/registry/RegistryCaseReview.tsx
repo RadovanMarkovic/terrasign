@@ -33,6 +33,15 @@ const RegistryCaseReview = () => {
   const wallet = useWallet();
 
   const c = getCaseById(id!);
+  const parcelNumber = c?.property?.parcelNumber?.trim() || '';
+  const address = c?.property?.address?.trim() || '';
+  const priceValue = c?.price || 0;
+  const hasBlockchainPayload = Boolean(parcelNumber && address && priceValue > 0);
+  const blockchainPayload = {
+    parcel_number: parcelNumber,
+    priceValue,
+    address,
+  };
 
   if (casesLoading) {
     return <div className="flex items-center justify-center py-20"><Loader2 className="h-8 w-8 animate-spin text-primary" /></div>;
@@ -50,18 +59,24 @@ const RegistryCaseReview = () => {
           return;
         }
 
-        // Execute on-chain transaction
+        if (!hasBlockchainPayload) {
+          toast.error('Case data is incomplete. Parcel number, price, and address are required before writing to blockchain.');
+          setActionLoading(false);
+          return;
+        }
+
+        console.log('Blockchain Payload:', blockchainPayload);
+
         const txHash = await registrujNekretninu({
-          brojParcele: c.property.parcelNumber || 'unknown',
-          cena: Math.round(c.price),
-          adresaNekretnine: c.property.address || 'unknown',
+          brojParcele: blockchainPayload.parcel_number,
+          cena: blockchainPayload.priceValue,
+          adresaNekretnine: blockchainPayload.address,
         });
 
-        // Save blockchain record to DB
         await supabase.from('blockchain_records').insert({
           case_id: c.id,
           transaction_id: txHash,
-          document_hash: txHash, // tx signature as proof
+          document_hash: txHash,
           network: 'Solana Devnet',
           verified: true,
           block_number: null,
@@ -281,6 +296,12 @@ const RegistryCaseReview = () => {
                 }} />
               </div>
 
+              {!hasBlockchainPayload && (
+                <div className="rounded-lg border border-warning/30 bg-warning/10 p-3 text-sm text-warning-foreground">
+                  Missing blockchain data. Parcel number, property address, and price must be loaded before finalizing registration.
+                </div>
+              )}
+
               <p className="text-sm text-muted-foreground">
                 Review the case details above and make a final decision. "Registration Completed" will execute an on-chain Solana transaction.
               </p>
@@ -299,7 +320,7 @@ const RegistryCaseReview = () => {
 
               <div className="flex flex-wrap gap-3">
                 <Button
-                  disabled={actionLoading || solanaLoading || !walletConnected}
+                  disabled={actionLoading || solanaLoading || !walletConnected || !hasBlockchainPayload}
                   onClick={() => handleDecision('completed')}
                   className="bg-success hover:bg-success/90 text-success-foreground"
                 >
