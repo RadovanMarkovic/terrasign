@@ -356,6 +356,10 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      accessible_case_ids: {
+        Args: Record<PropertyKey, never>
+        Returns: string[]
+      }
       generate_contract_number: {
         Args: Record<PropertyKey, never>
         Returns: string
